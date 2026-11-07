@@ -168,3 +168,4 @@ CREATE POLICY "group_members_delete_owner"
       WHERE gm.user_id = auth.uid() AND gm.role = 'owner'
     )
   );
+

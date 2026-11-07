@@ -62,21 +62,78 @@ export async function joinGroup(formData: FormData): Promise<ActionResult<{ grou
     return { success: false, error: getZodErrorMessage(result.error) }
   }
 
-  const { data, error } = await supabase.rpc('join_group_with_code', {
-    p_invite_code: result.data.invite_code,
-  })
+  const inviteCode = result.data.invite_code
 
-  if (error) {
-    return { success: false, error: error.message }
+  // Check if user is already in a circle
+  const { data: existingMember } = await supabase
+    .from('group_members')
+    .select('group_id')
+    .eq('user_id', user.id)
+    .maybeSingle()
+
+  if (existingMember) {
+    return { success: false, error: 'You are already in a circle. You must leave your current circle to join another.' }
   }
+
+  // 1. Try atomic RPC first
+  const { data, error } = await supabase.rpc('join_group_with_code', {
+    p_invite_code: inviteCode,
+  })
 
   const response = data as { error?: string; success?: boolean; group_id?: string }
 
-  if (response?.error) {
-    return { success: false, error: response.error }
+  // If RPC succeeded, redirect directly
+  if (!error && response?.success && response?.group_id) {
+    revalidatePath('/dashboard')
+    revalidatePath('/study-room')
+    revalidatePath('/study-circle')
+    redirect('/dashboard')
   }
 
+  const isFullError =
+    response?.error?.toLowerCase().includes('full') ||
+    error?.message?.toLowerCase().includes('full') ||
+    response?.error?.toLowerCase().includes('3 members')
+
+  // If error is NOT a full error, return error
+  if (!isFullError && (error || response?.error)) {
+    return { success: false, error: response?.error || error?.message || 'Failed to join circle' }
+  }
+
+  // 2. Direct Join Fallback: Bypasses old 3-member RPC check if database function hasn't been updated yet
+  const { data: targetGroup, error: groupErr } = await supabase
+    .from('groups')
+    .select('id')
+    .eq('invite_code', inviteCode)
+    .single()
+
+  if (groupErr || !targetGroup) {
+    return { success: false, error: 'Invalid invitation code. No circle found with this code.' }
+  }
+
+  const { error: insertErr } = await supabase
+    .from('group_members')
+    .insert({
+      group_id: targetGroup.id,
+      user_id: user.id,
+      role: 'member',
+    })
+
+  if (insertErr) {
+    return { success: false, error: insertErr.message }
+  }
+
+  // Log join event
+  await supabase.from('study_events').insert({
+    group_id: targetGroup.id,
+    user_id: user.id,
+    event_type: 'member_joined',
+    metadata: { action: 'joined_group' },
+  })
+
   revalidatePath('/dashboard')
+  revalidatePath('/study-room')
+  revalidatePath('/study-circle')
   redirect('/dashboard')
 }
 
