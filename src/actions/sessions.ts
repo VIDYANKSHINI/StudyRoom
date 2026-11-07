@@ -148,16 +148,30 @@ export async function getActivityFeed(limit = 30) {
   const { supabase, user, groupId } = await getAuthAndGroup()
   if (!user || !groupId) return []
 
-  const { data } = await supabase
+  const { data: rawEvents } = await supabase
     .from('study_events')
-    .select(`
-      *,
-      profiles(id, full_name, avatar_url)
-    `)
+    .select('*')
     .eq('group_id', groupId)
     .order('created_at', { ascending: false })
     .limit(limit)
 
-  return data || []
+  if (!rawEvents || rawEvents.length === 0) return []
+
+  const userIds = Array.from(new Set(rawEvents.map((e) => e.user_id)))
+  const { data: profiles } = await supabase
+    .from('profiles')
+    .select('id, full_name, avatar_url')
+    .in('id', userIds)
+
+  const profileMap = new Map((profiles || []).map((p) => [p.id, p]))
+
+  return rawEvents.map((e) => ({
+    ...e,
+    profiles: profileMap.get(e.user_id) || {
+      id: e.user_id,
+      full_name: 'Member',
+      avatar_url: null,
+    },
+  }))
 }
 

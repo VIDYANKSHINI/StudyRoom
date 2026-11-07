@@ -74,15 +74,23 @@ export async function getTaskAnalytics() {
   const { supabase, user, groupId } = await getAuthAndGroup()
   if (!user || !groupId) return []
 
-  const { data: members } = await supabase
+  const { data: memberRows } = await supabase
     .from('group_members')
-    .select('user_id, profiles(full_name)')
+    .select('user_id')
     .eq('group_id', groupId)
 
-  if (!members) return []
+  if (!memberRows || memberRows.length === 0) return []
+
+  const memberIds = memberRows.map((m) => m.user_id)
+  const { data: profiles } = await supabase
+    .from('profiles')
+    .select('id, full_name')
+    .in('id', memberIds)
+
+  const profileMap = new Map((profiles || []).map((p) => [p.id, p.full_name]))
 
   const results = await Promise.all(
-    members.map(async (member) => {
+    memberRows.map(async (member) => {
       const { data: tasks } = await supabase
         .from('tasks')
         .select('id, is_completed')
@@ -94,7 +102,7 @@ export async function getTaskAnalytics() {
 
       return {
         user_id: member.user_id,
-        full_name: (member.profiles as unknown as { full_name: string })?.full_name || 'Unknown',
+        full_name: profileMap.get(member.user_id) || 'Member',
         total,
         completed,
         pending: total - completed,
@@ -110,33 +118,62 @@ export async function getHistoryByDate(date: string) {
   const { supabase, user, groupId } = await getAuthAndGroup()
   if (!user || !groupId) return null
 
-  const [sessionsRes, tasksRes, eventsRes] = await Promise.all([
+  const [rawSessionsRes, rawTasksRes, rawEventsRes] = await Promise.all([
     supabase
       .from('study_sessions')
-      .select('*, profiles(full_name, avatar_url)')
+      .select('*')
       .eq('group_id', groupId)
       .gte('started_at', `${date}T00:00:00Z`)
       .lte('started_at', `${date}T23:59:59Z`)
       .order('started_at', { ascending: true }),
     supabase
       .from('tasks')
-      .select('*, profiles(full_name, avatar_url)')
+      .select('*')
       .eq('group_id', groupId)
       .or(`target_date.eq.${date},and(target_date.is.null,created_at.gte.${date}T00:00:00Z,created_at.lt.${date}T23:59:59Z)`)
       .order('user_id', { ascending: true }),
     supabase
       .from('study_events')
-      .select('*, profiles(full_name, avatar_url)')
+      .select('*')
       .eq('group_id', groupId)
       .gte('created_at', `${date}T00:00:00Z`)
       .lte('created_at', `${date}T23:59:59Z`)
       .order('created_at', { ascending: true }),
   ])
 
+  // Get member profiles
+  const { data: rawMembers } = await supabase
+    .from('group_members')
+    .select('user_id')
+    .eq('group_id', groupId)
+
+  const memberIds = (rawMembers || []).map((m: any) => m.user_id)
+  const { data: profiles } = await supabase
+    .from('profiles')
+    .select('id, full_name, avatar_url')
+    .in('id', memberIds.length > 0 ? memberIds : [user.id])
+
+  const profileMap = new Map((profiles || []).map((p: any) => [p.id, p]))
+
+  const sessions = (rawSessionsRes.data || []).map((s: any) => ({
+    ...s,
+    profiles: profileMap.get(s.user_id) || { full_name: 'Member', avatar_url: null },
+  }))
+
+  const tasks = (rawTasksRes.data || []).map((t: any) => ({
+    ...t,
+    profiles: profileMap.get(t.user_id) || { full_name: 'Member', avatar_url: null },
+  }))
+
+  const events = (rawEventsRes.data || []).map((e: any) => ({
+    ...e,
+    profiles: profileMap.get(e.user_id) || { full_name: 'Member', avatar_url: null },
+  }))
+
   return {
-    sessions: sessionsRes.data || [],
-    tasks: tasksRes.data || [],
-    events: eventsRes.data || [],
+    sessions,
+    tasks,
+    events,
   }
 }
 

@@ -43,23 +43,30 @@ export default async function StudyCirclePage() {
     redirect('/group')
   }
 
-  // Fetch group members
-  const { data: members } = await supabase
+  // Fetch group members safely
+  const { data: rawMembers } = await supabase
     .from('group_members')
-    .select(`
-      id,
-      user_id,
-      role,
-      joined_at,
-      profiles (
-        id,
-        full_name,
-        avatar_url,
-        timezone,
-        created_at
-      )
-    `)
+    .select('id, user_id, role, joined_at')
     .eq('group_id', groupId)
+
+  const memberUserIds = (rawMembers || []).map((m: any) => m.user_id)
+  const { data: profiles } = await supabase
+    .from('profiles')
+    .select('id, full_name, avatar_url, timezone, created_at')
+    .in('id', memberUserIds.length > 0 ? memberUserIds : [user.id])
+
+  const profileMap = new Map((profiles || []).map((p: any) => [p.id, p]))
+
+  const members = (rawMembers || []).map((m: any) => ({
+    ...m,
+    profiles: profileMap.get(m.user_id) || {
+      id: m.user_id,
+      full_name: 'Member',
+      avatar_url: null,
+      timezone: 'Asia/Kolkata',
+      created_at: m.joined_at,
+    },
+  }))
 
   // Fetch today's study sessions
   const { data: sessions } = await supabase

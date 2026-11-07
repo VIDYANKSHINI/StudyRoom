@@ -158,11 +158,11 @@ export async function getDashboardData() {
   const today = new Date().toISOString().split('T')[0]
 
   // Get group details
-  const [groupRes, membersRes, tasksRes, sessionsRes, eventsRes] = await Promise.all([
+  const [groupRes, rawMembersRes, tasksRes, sessionsRes, rawEventsRes] = await Promise.all([
     supabase.from('groups').select('*').eq('id', groupId).single(),
     supabase
       .from('group_members')
-      .select('id, group_id, user_id, role, joined_at, profiles(id, full_name, avatar_url, timezone)')
+      .select('id, group_id, user_id, role, joined_at')
       .eq('group_id', groupId),
     supabase
       .from('tasks')
@@ -177,18 +177,46 @@ export async function getDashboardData() {
       .gte('started_at', `${today}T00:00:00Z`),
     supabase
       .from('study_events')
-      .select('*, profiles(id, full_name, avatar_url)')
+      .select('*')
       .eq('group_id', groupId)
       .order('created_at', { ascending: false })
       .limit(20),
   ])
 
+  // Fetch profiles for members
+  const memberUserIds = (rawMembersRes.data || []).map((m: any) => m.user_id)
+  const { data: profiles } = await supabase
+    .from('profiles')
+    .select('id, full_name, avatar_url, timezone')
+    .in('id', memberUserIds.length > 0 ? memberUserIds : [user.id])
+
+  const profileMap = new Map((profiles || []).map((p: any) => [p.id, p]))
+
+  const members = (rawMembersRes.data || []).map((m: any) => ({
+    ...m,
+    profiles: profileMap.get(m.user_id) || {
+      id: m.user_id,
+      full_name: 'Member',
+      avatar_url: null,
+      timezone: 'Asia/Kolkata',
+    },
+  }))
+
+  const events = (rawEventsRes.data || []).map((e: any) => ({
+    ...e,
+    profiles: profileMap.get(e.user_id) || {
+      id: e.user_id,
+      full_name: 'Member',
+      avatar_url: null,
+    },
+  }))
+
   return {
     group: groupRes.data,
-    members: membersRes.data || [],
+    members,
     tasks: tasksRes.data || [],
     sessions: sessionsRes.data || [],
-    events: eventsRes.data || [],
+    events,
     currentUserId: user.id,
   }
 }

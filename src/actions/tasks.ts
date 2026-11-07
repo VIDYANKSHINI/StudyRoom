@@ -230,17 +230,27 @@ export async function getDailyTasks(date?: string) {
 
   const targetDate = date || new Date().toISOString().split('T')[0]
 
-  const { data } = await supabase
+  const { data: rawTasks } = await supabase
     .from('tasks')
-    .select(`
-      *,
-      profiles(id, full_name, avatar_url)
-    `)
+    .select('*')
     .eq('group_id', groupId)
     .or(`target_date.eq.${targetDate},and(target_date.is.null,created_at.gte.${targetDate}T00:00:00Z,created_at.lt.${targetDate}T23:59:59Z)`)
     .order('created_at', { ascending: true })
 
-  return data || []
+  if (!rawTasks || rawTasks.length === 0) return []
+
+  const userIds = Array.from(new Set(rawTasks.map(t => t.user_id)))
+  const { data: profiles } = await supabase
+    .from('profiles')
+    .select('id, full_name, avatar_url')
+    .in('id', userIds)
+
+  const profileMap = new Map((profiles || []).map(p => [p.id, p]))
+
+  return rawTasks.map(t => ({
+    ...t,
+    profiles: profileMap.get(t.user_id) || { full_name: 'Member', avatar_url: null }
+  }))
 }
 
 export async function getTasksByDate(date: string) {
@@ -248,18 +258,28 @@ export async function getTasksByDate(date: string) {
 
   if (!user || !groupId) return []
 
-  const { data } = await supabase
+  const { data: rawTasks } = await supabase
     .from('tasks')
-    .select(`
-      *,
-      profiles(id, full_name, avatar_url)
-    `)
+    .select('*')
     .eq('group_id', groupId)
     .or(`target_date.eq.${date},and(target_date.is.null,created_at.gte.${date}T00:00:00Z,created_at.lt.${date}T23:59:59Z)`)
     .order('user_id', { ascending: true })
     .order('created_at', { ascending: true })
 
-  return data || []
+  if (!rawTasks || rawTasks.length === 0) return []
+
+  const userIds = Array.from(new Set(rawTasks.map(t => t.user_id)))
+  const { data: profiles } = await supabase
+    .from('profiles')
+    .select('id, full_name, avatar_url')
+    .in('id', userIds)
+
+  const profileMap = new Map((profiles || []).map(p => [p.id, p]))
+
+  return rawTasks.map(t => ({
+    ...t,
+    profiles: profileMap.get(t.user_id) || { full_name: 'Member', avatar_url: null }
+  }))
 }
 
 export async function getAllTasks() {
@@ -267,14 +287,24 @@ export async function getAllTasks() {
 
   if (!user || !groupId) return []
 
-  const { data } = await supabase
+  const { data: rawTasks } = await supabase
     .from('tasks')
-    .select(`
-      *,
-      profiles(id, full_name, avatar_url)
-    `)
+    .select('*')
     .eq('group_id', groupId)
     .order('created_at', { ascending: false })
 
-  return data || []
+  if (!rawTasks || rawTasks.length === 0) return []
+
+  const userIds = Array.from(new Set(rawTasks.map(t => t.user_id)))
+  const { data: profiles } = await supabase
+    .from('profiles')
+    .select('id, full_name, avatar_url')
+    .in('id', userIds)
+
+  const profileMap = new Map((profiles || []).map(p => [p.id, p]))
+
+  return rawTasks.map(t => ({
+    ...t,
+    profiles: profileMap.get(t.user_id) || { full_name: 'Member', avatar_url: null }
+  }))
 }

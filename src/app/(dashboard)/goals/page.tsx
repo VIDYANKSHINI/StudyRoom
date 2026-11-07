@@ -35,42 +35,53 @@ export default async function GoalsPage({ searchParams }: GoalsPageProps) {
 
   const groupId = member.group_id
 
-  // Fetch all members in this group
+  // 1. Fetch group members
   const { data: rawMembers } = await supabase
     .from('group_members')
-    .select(`
-      user_id,
-      profiles (
-        full_name,
-        avatar_url
-      )
-    `)
+    .select('user_id')
     .eq('group_id', groupId)
 
-  // Fetch tasks for the selected date
-  const { data: tasks } = await supabase
+  const memberIds = (rawMembers || []).map((m: any) => m.user_id)
+
+  // 2. Fetch profiles for circle members
+  const { data: profiles } = await supabase
+    .from('profiles')
+    .select('id, full_name, avatar_url')
+    .in('id', memberIds.length > 0 ? memberIds : [user.id])
+
+  const profileMap = new Map((profiles || []).map((p: any) => [p.id, p]))
+
+  const members = (memberIds || []).map((uid: string) => ({
+    user_id: uid,
+    full_name: profileMap.get(uid)?.full_name || 'Member',
+    avatar_url: profileMap.get(uid)?.avatar_url || null,
+  }))
+
+  // 3. Fetch tasks for selected date (use select('*') to avoid PostgREST foreign key embedding errors)
+  const { data: rawTasks, error: tasksError } = await supabase
     .from('tasks')
-    .select(`
-      *,
-      profiles (
-        full_name,
-        avatar_url
-      )
-    `)
+    .select('*')
     .eq('group_id', groupId)
     .or(`target_date.eq.${targetDate},and(target_date.is.null,created_at.gte.${targetDate}T00:00:00Z,created_at.lt.${targetDate}T23:59:59Z)`)
     .order('created_at', { ascending: true })
 
-  const members = (rawMembers || []).map((m: any) => ({
-    user_id: m.user_id,
-    full_name: m.profiles?.full_name || 'Member',
-    avatar_url: m.profiles?.avatar_url || null,
+  if (tasksError) {
+    console.error('Error fetching tasks for goals page:', tasksError)
+  }
+
+  // 4. Enrich tasks with profile info
+  const enrichedTasks = (rawTasks || []).map((t: any) => ({
+    ...t,
+    profiles: {
+      full_name: profileMap.get(t.user_id)?.full_name || 'Member',
+      avatar_url: profileMap.get(t.user_id)?.avatar_url || null,
+    },
   }))
 
   return (
     <GoalsView
       groupId={groupId}
-      tasks={tasks as any || []}
+      tasks={enrichedTasks as any}
       members={members}
       currentUserId={user.id}
       selectedDate={targetDate}
