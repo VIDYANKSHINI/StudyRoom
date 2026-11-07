@@ -26,7 +26,7 @@ CREATE TABLE IF NOT EXISTS public.groups (
   invite_code TEXT UNIQUE NOT NULL,
   created_by UUID NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
   timezone TEXT NOT NULL DEFAULT 'Asia/Kolkata',
-  max_members INTEGER NOT NULL DEFAULT 3 CHECK (max_members > 0 AND max_members <= 3),
+  max_members INTEGER NOT NULL DEFAULT 100 CHECK (max_members > 0 AND max_members <= 100),
   meet_url TEXT,
   meet_url_updated_by UUID REFERENCES auth.users(id),
   meet_url_updated_at TIMESTAMPTZ,
@@ -566,7 +566,7 @@ BEGIN
   WHERE group_id = v_group_id;
 
   IF v_current_count >= v_max_members THEN
-    RETURN json_build_object('error', 'Group is already full (maximum 3 members)');
+    RETURN json_build_object('error', 'Group is already full');
   END IF;
 
   -- Add the new member

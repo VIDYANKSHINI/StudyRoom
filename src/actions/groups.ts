@@ -226,3 +226,69 @@ export async function getDashboardData() {
     currentUserId: user.id,
   }
 }
+
+export async function removeMember(targetUserId: string): Promise<ActionResult> {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+
+  if (!user) return { success: false, error: 'Not authenticated' }
+  if (user.id === targetUserId) {
+    return { success: false, error: 'You cannot remove yourself from your own circle' }
+  }
+
+  // Verify caller is circle owner
+  const { data: myMember } = await supabase
+    .from('group_members')
+    .select('group_id, role')
+    .eq('user_id', user.id)
+    .single()
+
+  if (!myMember || myMember.role !== 'owner') {
+    return { success: false, error: 'Only the circle creator (admin) can remove members' }
+  }
+
+  const groupId = myMember.group_id
+
+  // 1. Try atomic RPC first
+  const { data: rpcData, error: rpcError } = await supabase.rpc('remove_group_member', {
+    p_target_user_id: targetUserId,
+  })
+
+  if (!rpcError && rpcData) {
+    const res = rpcData as { error?: string; success?: boolean }
+    if (res.error) return { success: false, error: res.error }
+  } else {
+    // 2. Direct delete fallback
+    const { error: delError } = await supabase
+      .from('group_members')
+      .delete()
+      .eq('group_id', groupId)
+      .eq('user_id', targetUserId)
+
+    if (delError) {
+      return { success: false, error: delError.message }
+    }
+
+    // End any active study sessions for removed user
+    await supabase
+      .from('study_sessions')
+      .update({ status: 'ended', ended_at: new Date().toISOString() })
+      .eq('group_id', groupId)
+      .eq('user_id', targetUserId)
+      .in('status', ['active', 'paused'])
+
+    // Log removal event
+    await supabase.from('study_events').insert({
+      group_id: groupId,
+      user_id: user.id,
+      event_type: 'member_left',
+      metadata: { action: 'removed_by_admin', removed_user_id: targetUserId },
+    })
+  }
+
+  revalidatePath('/dashboard')
+  revalidatePath('/study-room')
+  revalidatePath('/study-circle')
+  revalidatePath('/goals')
+  return { success: true }
+}

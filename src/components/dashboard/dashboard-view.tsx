@@ -104,14 +104,8 @@ export function DashboardView({
   }
 
   const currentUserMember = members.find((m) => m.user_id === currentUserId)
-  const otherMembers = members.filter((m) => m.user_id !== currentUserId)
+  const isCurrentUserOwner = members.some((m) => m.user_id === currentUserId && m.role === 'owner') || initialGroup.created_by === currentUserId
   const totalGroupStudySeconds = members.reduce((acc, m) => acc + m.todaySeconds, 0)
-
-  const memberSlots: (MemberData | null)[] = [
-    currentUserMember || null,
-    otherMembers[0] || null,
-    otherMembers[1] || null,
-  ]
 
   return (
     <div className="space-y-8 max-w-7xl mx-auto">
@@ -123,7 +117,7 @@ export function DashboardView({
               CIRCLE DASHBOARD
             </span>
             <span className="paper-badge bg-white text-zinc-800">
-              {members.length}/3 Seats Active
+              {members.length} Members in Circle
             </span>
           </div>
           <h1 className="text-3xl font-black tracking-tight text-zinc-900 mt-2">
@@ -154,56 +148,52 @@ export function DashboardView({
         </div>
       </div>
 
-      {/* 1. Today's Group Overview: 3 Member Cards */}
+      {/* 1. Today's Group Overview: All Member Cards */}
       <div>
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <h2 className="text-xl font-black tracking-tight text-zinc-900">
-              The Study Trio
+              Study Circle Presence
             </h2>
-            <span className="paper-badge bg-yellow-200 text-xs">Live Sync</span>
+            <span className="paper-badge bg-yellow-200 text-xs font-black">
+              {members.length} Active
+            </span>
           </div>
           <span className="text-xs font-bold text-zinc-500">
             Realtime database presence
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {memberSlots.map((m, index) => {
-            if (!m) {
-              return (
-                <div
-                  key={`empty-${index}`}
-                  className="paper-box p-6 bg-[#F8F8F5] border-dashed border-2 border-zinc-400 flex flex-col items-center justify-center text-center text-zinc-500 min-h-[220px]"
-                >
-                  <div className="w-12 h-12 rounded-xl bg-zinc-200 border-2 border-zinc-900 flex items-center justify-center mb-2 shadow-[2px_2px_0px_#18181B]">
-                    <Users className="h-6 w-6 text-zinc-700" />
-                  </div>
-                  <p className="text-sm font-black text-zinc-800">Seat {index + 1} Available</p>
-                  <p className="text-xs font-medium text-zinc-600 mt-1 max-w-[200px]">
-                    Share invite code:
-                  </p>
-                  <span className="paper-badge bg-yellow-300 text-zinc-900 font-mono font-black mt-1">
-                    {initialGroup.invite_code}
-                  </span>
-                </div>
-              )
-            }
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {members.map((m) => (
+            <MemberCard
+              key={m.user_id}
+              fullName={m.profiles.full_name}
+              avatarUrl={m.profiles.avatar_url}
+              studyStatus={m.studyStatus}
+              todaySeconds={m.todaySeconds}
+              completedTasks={m.completedTasks}
+              totalTasks={m.totalTasks}
+              lastActivity={m.lastActivity}
+              isCurrentUser={m.user_id === currentUserId}
+              memberUserId={m.user_id}
+              canRemove={isCurrentUserOwner && m.user_id !== currentUserId}
+            />
+          ))}
 
-            return (
-              <MemberCard
-                key={m.user_id}
-                fullName={m.profiles.full_name}
-                avatarUrl={m.profiles.avatar_url}
-                studyStatus={m.studyStatus}
-                todaySeconds={m.todaySeconds}
-                completedTasks={m.completedTasks}
-                totalTasks={m.totalTasks}
-                lastActivity={m.lastActivity}
-                isCurrentUser={m.user_id === currentUserId}
-              />
-            )
-          })}
+          {/* Dynamic Invite card to add more friends */}
+          <div className="paper-box p-6 bg-[#F8F8F5] border-dashed border-2 border-zinc-400 flex flex-col items-center justify-center text-center text-zinc-500 min-h-[220px]">
+            <div className="w-12 h-12 rounded-xl bg-purple-100 border-2 border-zinc-900 flex items-center justify-center mb-2 shadow-[2px_2px_0px_#18181B]">
+              <Users className="h-6 w-6 text-purple-700" />
+            </div>
+            <p className="text-sm font-black text-zinc-800">Invite More Friends</p>
+            <p className="text-xs font-medium text-zinc-600 mt-1 max-w-[200px]">
+              Share circle invite code:
+            </p>
+            <span className="paper-badge bg-yellow-300 text-zinc-900 font-mono font-black mt-2 text-sm px-3 py-1">
+              {initialGroup.invite_code}
+            </span>
+          </div>
         </div>
       </div>
 
@@ -219,45 +209,35 @@ export function DashboardView({
           </p>
         </div>
 
-        {otherMembers[0] ? (
-          <div className="paper-box p-4 bg-white">
-            <span className="paper-badge bg-zinc-100 text-[10px] mb-2 truncate max-w-[150px]">
-              {otherMembers[0].profiles.full_name}
-            </span>
-            <div className="text-3xl font-black font-mono text-zinc-900 mt-1">
-              {formatDuration(otherMembers[0].todaySeconds)}
-            </div>
-            <p className="text-[11px] font-bold text-zinc-500 capitalize mt-1">
-              Status: {otherMembers[0].studyStatus.replace('_', ' ')}
-            </p>
+        <div className="paper-box p-4 bg-emerald-50">
+          <span className="paper-badge bg-emerald-200 text-[10px] mb-2">Circle Total Today</span>
+          <div className="text-3xl font-black font-mono text-emerald-700 mt-1">
+            {formatDuration(totalGroupStudySeconds)}
           </div>
-        ) : (
-          <div className="paper-box p-4 bg-[#F8F8F5] border-dashed">
-            <span className="paper-badge bg-zinc-200 text-[10px] mb-2">Friend 1</span>
-            <div className="text-2xl font-bold font-mono text-zinc-400 mt-1">--:--</div>
-            <p className="text-[11px] font-medium text-zinc-400 mt-1">Awaiting friend</p>
-          </div>
-        )}
+          <p className="text-[11px] font-bold text-zinc-600 mt-1">
+            Combined focus hours
+          </p>
+        </div>
 
-        {otherMembers[1] ? (
-          <div className="paper-box p-4 bg-white">
-            <span className="paper-badge bg-zinc-100 text-[10px] mb-2 truncate max-w-[150px]">
-              {otherMembers[1].profiles.full_name}
-            </span>
-            <div className="text-3xl font-black font-mono text-zinc-900 mt-1">
-              {formatDuration(otherMembers[1].todaySeconds)}
-            </div>
-            <p className="text-[11px] font-bold text-zinc-500 capitalize mt-1">
-              Status: {otherMembers[1].studyStatus.replace('_', ' ')}
-            </p>
+        <div className="paper-box p-4 bg-yellow-50">
+          <span className="paper-badge bg-yellow-200 text-[10px] mb-2">Total Circle Size</span>
+          <div className="text-3xl font-black font-mono text-zinc-900 mt-1">
+            {members.length} Members
           </div>
-        ) : (
-          <div className="paper-box p-4 bg-[#F8F8F5] border-dashed">
-            <span className="paper-badge bg-zinc-200 text-[10px] mb-2">Friend 2</span>
-            <div className="text-2xl font-bold font-mono text-zinc-400 mt-1">--:--</div>
-            <p className="text-[11px] font-medium text-zinc-400 mt-1">Awaiting friend</p>
+          <p className="text-[11px] font-bold text-zinc-600 mt-1">
+            {isCurrentUserOwner ? '👑 You are circle admin' : 'Studying together'}
+          </p>
+        </div>
+
+        <div className="paper-box p-4 bg-white">
+          <span className="paper-badge bg-zinc-200 text-[10px] mb-2">Circle Code</span>
+          <div className="text-2xl font-black font-mono text-purple-700 mt-1 tracking-wider">
+            {initialGroup.invite_code}
           </div>
-        )}
+          <p className="text-[11px] font-bold text-zinc-500 mt-1">
+            Invite anyone anytime
+          </p>
+        </div>
 
         <div className="paper-box p-4 bg-emerald-100">
           <span className="paper-badge bg-emerald-300 text-emerald-950 text-[10px] mb-2">

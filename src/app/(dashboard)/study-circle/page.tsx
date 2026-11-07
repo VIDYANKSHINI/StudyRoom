@@ -5,7 +5,8 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
-import { Clock, CheckSquare, Calendar, Globe, Shield, UserPlus } from 'lucide-react'
+import { RemoveMemberButton } from '@/components/shared/remove-member-button'
+import { Clock, CheckSquare, Calendar, Globe, Shield, UserPlus, Users } from 'lucide-react'
 
 export const dynamic = 'force-dynamic'
 
@@ -159,7 +160,7 @@ export default async function StudyCirclePage() {
                       {getInitials(m.profiles?.full_name || 'Member')}
                     </AvatarFallback>
                   </Avatar>
-                  <div className="flex gap-1.5">
+                  <div className="flex items-center gap-1.5 flex-wrap">
                     {m.role === 'owner' && (
                       <Badge variant="secondary" className="text-[10px] gap-1">
                         <Shield className="h-3 w-3" /> Creator
@@ -172,6 +173,12 @@ export default async function StudyCirclePage() {
                       >
                         You
                       </Badge>
+                    )}
+                    {member.role === 'owner' && !isCurrentUser && (
+                      <RemoveMemberButton
+                        memberUserId={m.user_id}
+                        memberName={m.profiles?.full_name || 'Member'}
+                      />
                     )}
                   </div>
                 </div>
@@ -219,22 +226,19 @@ export default async function StudyCirclePage() {
           )
         })}
 
-        {/* Empty seats prompt if fewer than 3 */}
-        {Array.from({ length: 3 - (members?.length || 0) }).map((_, i) => (
-          <div
-            key={`seat-${i}`}
-            className="rounded-2xl border-2 border-dashed border-border p-6 flex flex-col items-center justify-center text-center text-muted-foreground bg-card/30 min-h-[300px]"
-          >
-            <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center mb-3">
-              <UserPlus className="h-6 w-6 text-muted-foreground/60" />
-            </div>
-            <h4 className="font-semibold text-sm">Open Circle Spot</h4>
-            <p className="text-xs text-muted-foreground mt-1 max-w-[200px]">
-              Share invite code{' '}
-              <strong className="text-[#7766D8] font-mono">{group.invite_code}</strong> with your classmate.
-            </p>
+        {/* Dynamic invite slot for more circle friends */}
+        <div className="rounded-2xl border-2 border-dashed border-border p-6 flex flex-col items-center justify-center text-center text-muted-foreground bg-card/30 min-h-[300px]">
+          <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center mb-3">
+            <Users className="h-6 w-6 text-muted-foreground/60" />
           </div>
-        ))}
+          <h4 className="font-semibold text-sm text-foreground">Invite More Friends</h4>
+          <p className="text-xs text-muted-foreground mt-1 max-w-[200px]">
+            Anyone with this code can join your circle:
+          </p>
+          <div className="mt-3 px-3 py-1.5 bg-muted rounded-xl border border-border">
+            <strong className="text-[#7766D8] font-mono text-base tracking-widest">{group.invite_code}</strong>
+          </div>
+        </div>
       </div>
     </div>
   )

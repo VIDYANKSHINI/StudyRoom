@@ -80,13 +80,7 @@ export function StudyRoomView({
   }
 
   const totalGroupStudySeconds = members.reduce((acc, m) => acc + m.todaySeconds, 0)
-  const currentUserMember = members.find((m) => m.user_id === currentUserId)
-  const otherMembers = members.filter((m) => m.user_id !== currentUserId)
-  const memberSlots: (MemberData | null)[] = [
-    currentUserMember || null,
-    otherMembers[0] || null,
-    otherMembers[1] || null,
-  ]
+  const isCurrentUserOwner = members.some((m) => m.user_id === currentUserId && m.role === 'owner') || group.created_by === currentUserId
 
   return (
     <div className="space-y-8 max-w-7xl mx-auto">
@@ -184,37 +178,34 @@ export function StudyRoomView({
               </span>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {memberSlots.map((m, index) => {
-                if (!m) {
-                  return (
-                    <div
-                      key={`empty-sr-${index}`}
-                      className="paper-box p-5 bg-[#F8F8F5] border-dashed border-2 border-zinc-400 flex flex-col items-center justify-center text-center text-zinc-500 min-h-[190px]"
-                    >
-                      <Users className="h-6 w-6 text-zinc-400 mb-2" />
-                      <p className="text-xs font-black text-zinc-700">Open Seat</p>
-                      <p className="text-[10px] font-semibold text-zinc-500 mt-1">
-                        Waiting for friend {index + 1}
-                      </p>
-                    </div>
-                  )
-                }
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {members.map((m) => (
+                <MemberCard
+                  key={m.user_id}
+                  fullName={m.profiles.full_name}
+                  avatarUrl={m.profiles.avatar_url}
+                  studyStatus={m.studyStatus}
+                  todaySeconds={m.todaySeconds}
+                  completedTasks={m.completedTasks}
+                  totalTasks={m.totalTasks}
+                  lastActivity={m.lastActivity}
+                  isCurrentUser={m.user_id === currentUserId}
+                  memberUserId={m.user_id}
+                  canRemove={isCurrentUserOwner && m.user_id !== currentUserId}
+                />
+              ))}
 
-                return (
-                  <MemberCard
-                    key={m.user_id}
-                    fullName={m.profiles.full_name}
-                    avatarUrl={m.profiles.avatar_url}
-                    studyStatus={m.studyStatus}
-                    todaySeconds={m.todaySeconds}
-                    completedTasks={m.completedTasks}
-                    totalTasks={m.totalTasks}
-                    lastActivity={m.lastActivity}
-                    isCurrentUser={m.user_id === currentUserId}
-                  />
-                )
-              })}
+              {/* Dynamic open slot to invite friends */}
+              <div className="paper-box p-5 bg-[#F8F8F5] border-dashed border-2 border-zinc-400 flex flex-col items-center justify-center text-center text-zinc-500 min-h-[190px]">
+                <Users className="h-6 w-6 text-zinc-400 mb-2" />
+                <p className="text-xs font-black text-zinc-700">Invite Circle Friend</p>
+                <p className="text-[10px] font-semibold text-zinc-500 mt-1">
+                  Share invite code:
+                </p>
+                <span className="paper-badge bg-yellow-300 text-zinc-900 font-mono font-black mt-1.5 text-xs">
+                  {group.invite_code}
+                </span>
+              </div>
             </div>
           </div>
         </div>
