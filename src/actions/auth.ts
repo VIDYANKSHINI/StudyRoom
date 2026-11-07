@@ -68,7 +68,7 @@ export async function login(formData: FormData): Promise<ActionResult> {
   }
 
   revalidatePath('/', 'layout')
-  redirect('/dashboard')
+  return { success: true }
 }
 
 export async function logout(): Promise<void> {

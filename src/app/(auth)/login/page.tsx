@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema, type LoginFormData } from "@/lib/validations";
@@ -12,6 +13,7 @@ import { toast } from "sonner";
 import { Eye, EyeOff, Loader2, ArrowRight } from "lucide-react";
 
 export default function LoginPage() {
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
 
   const {
@@ -27,10 +29,14 @@ export default function LoginPage() {
     formData.append("email", data.email);
     formData.append("password", data.password);
 
-    try {
-      await login(formData);
-    } catch {
-      toast.error("Invalid email or password. Please try again.");
+    const result = await login(formData);
+
+    if (result.success) {
+      toast.success("Welcome back! Redirecting to study circle...");
+      router.push("/dashboard");
+      router.refresh();
+    } else {
+      toast.error(result.error || "Invalid email or password. Please try again.");
     }
   }
 
