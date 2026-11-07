@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+:root {
+  --background: #F8F8F5;
+  --foreground: #18181B;
+  --card: #FFFFFF;
+  --card-foreground: #18181B;
+  --popover: #FFFFFF;
+  --popover-foreground: #18181B;
+  --primary: #7C3AED;
+  --primary-foreground: #FFFFFF;
+  --secondary: #FEF08A;
+  --secondary-foreground: #18181B;
+  --muted: #F1F1EB;
+  --muted-foreground: #52525B;
+  --accent: #E9D5FF;
+  --accent-foreground: #18181B;
+  --destructive: #EF4444;
+  --destructive-foreground: #FFFFFF;
+  --border: #18181B;
+  --input: #18181B;
+  --ring: #7C3AED;
+  --radius: 1rem;
+  
+  /* Paperfolio playful sticker palette */
+  --sticker-yellow: #FEF08A;
+  --sticker-purple: #DDD6FE;
+  --sticker-mint: #BBF7D0;
+  --sticker-coral: #FECDD3;
+  --sticker-cyan: #BAE6FD;
+  --paper-shadow: #18181B;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Paperfolio Neo-Brutalist Hard Shadow Utilities */
+.paper-box {
+  background-color: #FFFFFF;
+  border: 2px solid #18181B;
+  border-radius: 1rem;
+  box-shadow: 4px 4px 0px 0px #18181B;
+  transition: all 0.15s ease-in-out;
+}
+
+.paper-box-hover:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0px 0px #18181B;
+}
+
+.paper-box-sm {
+  background-color: #FFFFFF;
+  border: 2px solid #18181B;
+  border-radius: 0.75rem;
+  box-shadow: 3px 3px 0px 0px #18181B;
+}
+
+.paper-btn {
+  border: 2px solid #18181B;
+  border-radius: 0.75rem;
+  font-weight: 700;
+  box-shadow: 3px 3px 0px 0px #18181B;
+  transition: all 0.1s ease-in-out;
+}
+
+.paper-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px 0px #18181B;
+}
+
+.paper-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px 0px #18181B;
+}
+
+.paper-badge {
+  display: inline-flex;
+  align-items: center;
+  border: 1.5px solid #18181B;
+  font-weight: 700;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 9999px;
+  box-shadow: 1.5px 1.5px 0px 0px #18181B;
+}
+
+/* Timer display */
+.timer-display {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.05em;
+}
+
+/* Dotted grid background overlay */
+.paper-grid {
+  background-image: radial-gradient(#18181b 0.75px, transparent 0.75px);
+  background-size: 16px 16px;
+  background-position: 0 0;
+}
