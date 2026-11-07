@@ -480,6 +480,8 @@ DECLARE
   v_user_id UUID;
   v_group_id UUID;
   v_existing_group UUID;
+  v_existing_role TEXT;
+  v_next_owner UUID;
 BEGIN
   v_user_id := auth.uid();
 
@@ -487,18 +489,46 @@ BEGIN
     RETURN json_build_object('error', 'Not authenticated');
   END IF;
 
-  -- Check user is not already in a group
-  SELECT group_id INTO v_existing_group
+  -- Check if user is currently in a group
+  SELECT group_id, role INTO v_existing_group, v_existing_role
   FROM public.group_members
-  WHERE user_id = v_user_id;
+  WHERE user_id = v_user_id
+  LIMIT 1;
 
+  -- If user is already in a circle, safely leave it before creating the new one
   IF v_existing_group IS NOT NULL THEN
-    RETURN json_build_object('error', 'You are already in a group');
+    UPDATE public.study_sessions
+    SET status = 'ended', ended_at = NOW()
+    WHERE group_id = v_existing_group AND user_id = v_user_id AND status IN ('active', 'paused');
+
+    IF v_existing_role = 'owner' THEN
+      SELECT user_id INTO v_next_owner
+      FROM public.group_members
+      WHERE group_id = v_existing_group AND user_id != v_user_id
+      ORDER BY joined_at ASC
+      LIMIT 1;
+
+      IF v_next_owner IS NOT NULL THEN
+        UPDATE public.group_members
+        SET role = 'owner'
+        WHERE group_id = v_existing_group AND user_id = v_next_owner;
+
+        UPDATE public.groups
+        SET created_by = v_next_owner
+        WHERE id = v_existing_group;
+      END IF;
+    END IF;
+
+    DELETE FROM public.group_members
+    WHERE group_id = v_existing_group AND user_id = v_user_id;
+
+    INSERT INTO public.study_events (group_id, user_id, event_type, metadata)
+    VALUES (v_existing_group, v_user_id, 'member_left', json_build_object('action', 'switched_circle')::jsonb);
   END IF;
 
   -- Create the group
-  INSERT INTO public.groups (name, invite_code, created_by)
-  VALUES (p_name, p_invite_code, v_user_id)
+  INSERT INTO public.groups (name, invite_code, created_by, max_members)
+  VALUES (p_name, p_invite_code, v_user_id, 100)
   RETURNING id INTO v_group_id;
 
   -- Add creator as owner
@@ -518,7 +548,7 @@ END;
 $$;
 
 -- ============================================================
--- JOIN GROUP WITH INVITE CODE (atomic, enforces 3-member limit)
+-- JOIN GROUP WITH INVITE CODE (atomic, auto-switches circle)
 -- ============================================================
 CREATE OR REPLACE FUNCTION public.join_group_with_code(
   p_invite_code TEXT
@@ -534,20 +564,13 @@ DECLARE
   v_max_members INTEGER;
   v_current_count INTEGER;
   v_existing_group UUID;
+  v_existing_role TEXT;
+  v_next_owner UUID;
 BEGIN
   v_user_id := auth.uid();
 
   IF v_user_id IS NULL THEN
     RETURN json_build_object('error', 'Not authenticated');
-  END IF;
-
-  -- Check user is not already in a group
-  SELECT group_id INTO v_existing_group
-  FROM public.group_members
-  WHERE user_id = v_user_id;
-
-  IF v_existing_group IS NOT NULL THEN
-    RETURN json_build_object('error', 'You are already in a group');
   END IF;
 
   -- Find the group by invite code (lock the row)
@@ -560,6 +583,16 @@ BEGIN
     RETURN json_build_object('error', 'Invalid invitation code');
   END IF;
 
+  -- Check user current group
+  SELECT group_id, role INTO v_existing_group, v_existing_role
+  FROM public.group_members
+  WHERE user_id = v_user_id
+  LIMIT 1;
+
+  IF v_existing_group = v_group_id THEN
+    RETURN json_build_object('error', 'You are already a member of this study circle!');
+  END IF;
+
   -- Count current members
   SELECT COUNT(*) INTO v_current_count
   FROM public.group_members
@@ -569,10 +602,41 @@ BEGIN
     RETURN json_build_object('error', 'Group is already full');
   END IF;
 
+  -- If user is already in another group, safely leave it
+  IF v_existing_group IS NOT NULL THEN
+    UPDATE public.study_sessions
+    SET status = 'ended', ended_at = NOW()
+    WHERE group_id = v_existing_group AND user_id = v_user_id AND status IN ('active', 'paused');
+
+    IF v_existing_role = 'owner' THEN
+      SELECT user_id INTO v_next_owner
+      FROM public.group_members
+      WHERE group_id = v_existing_group AND user_id != v_user_id
+      ORDER BY joined_at ASC
+      LIMIT 1;
+
+      IF v_next_owner IS NOT NULL THEN
+        UPDATE public.group_members
+        SET role = 'owner'
+        WHERE group_id = v_existing_group AND user_id = v_next_owner;
+
+        UPDATE public.groups
+        SET created_by = v_next_owner
+        WHERE id = v_existing_group;
+      END IF;
+    END IF;
+
+    DELETE FROM public.group_members
+    WHERE group_id = v_existing_group AND user_id = v_user_id;
+
+    INSERT INTO public.study_events (group_id, user_id, event_type, metadata)
+    VALUES (v_existing_group, v_user_id, 'member_left', json_build_object('action', 'switched_circle')::jsonb);
+  END IF;
+
   -- Add the new member
   INSERT INTO public.group_members (group_id, user_id, role)
   VALUES (v_group_id, v_user_id, 'member')
-  ON CONFLICT (group_id, user_id) DO NOTHING;
+  ON CONFLICT (group_id, user_id) DO UPDATE SET role = 'member';
 
   -- Create join event
   INSERT INTO public.study_events (group_id, user_id, event_type, metadata)

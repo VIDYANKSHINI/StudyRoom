@@ -1,11 +1,11 @@
 'use client'
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { createGroupSchema, joinGroupSchema, type CreateGroupFormData, type JoinGroupFormData } from "@/lib/validations";
-import { createGroup, joinGroup } from "@/actions/groups";
+import { createGroup, joinGroup, getCurrentUserCircle } from "@/actions/groups";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
@@ -16,6 +16,13 @@ export default function GroupPage() {
   const router = useRouter();
   const [createdGroup, setCreatedGroup] = useState<{ invite_code: string; group_id: string } | null>(null);
   const [copied, setCopied] = useState(false);
+  const [currentCircle, setCurrentCircle] = useState<{ id: string; name: string; invite_code: string } | null>(null);
+
+  useEffect(() => {
+    getCurrentUserCircle().then((circle) => {
+      if (circle) setCurrentCircle(circle);
+    });
+  }, []);
 
   const createForm = useForm<CreateGroupFormData>({
     resolver: zodResolver(createGroupSchema),
@@ -47,7 +54,7 @@ export default function GroupPage() {
 
     if (result.success) {
       toast.success("Joined the study circle!");
-      router.push("/dashboard");
+      window.location.href = "/dashboard";
     } else {
       toast.error(result.error || "Failed to join group.");
     }
@@ -72,7 +79,7 @@ export default function GroupPage() {
           <div>
             <h2 className="text-2xl font-black text-zinc-900">Circle Created!</h2>
             <p className="text-xs font-bold text-zinc-500 mt-1">
-              Give this code to your 2 friends to form your study circle.
+              Give this code to your friends to join your study circle.
             </p>
           </div>
 
@@ -101,8 +108,8 @@ export default function GroupPage() {
               )}
             </button>
             <button
-              onClick={() => router.push("/dashboard")}
-              className="paper-btn w-full h-12 bg-purple-500 text-white hover:bg-purple-600 text-sm font-black flex items-center justify-center gap-2"
+              onClick={() => { window.location.href = "/dashboard"; }}
+              className="paper-btn w-full h-12 bg-purple-500 text-white hover:bg-purple-600 text-sm font-black flex items-center justify-center gap-2 cursor-pointer"
             >
               Enter Dashboard <ArrowRight className="h-4 w-4" />
             </button>
@@ -127,6 +134,29 @@ export default function GroupPage() {
           </p>
         </div>
 
+        {currentCircle && (
+          <div className="bg-amber-50 border-2 border-zinc-900 rounded-2xl p-4 shadow-[4px_4px_0px_#18181B] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div>
+              <span className="text-zinc-600 uppercase text-[10px] font-black tracking-wider block">
+                Current Active Circle
+              </span>
+              <p className="text-sm font-black text-zinc-900 mt-0.5">
+                You are currently in <span className="text-purple-600 underline decoration-2">{currentCircle.name}</span>
+              </p>
+              <p className="text-xs font-semibold text-zinc-600 mt-0.5">
+                Joining another circle or creating a new one will automatically move you to it.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => { window.location.href = "/dashboard"; }}
+              className="paper-btn px-4 py-2 bg-purple-500 hover:bg-purple-600 text-white text-xs font-black rounded-xl whitespace-nowrap shadow-[2px_2px_0px_#18181B] cursor-pointer"
+            >
+              Back to Dashboard →
+            </button>
+          </div>
+        )}
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Card 1: Create */}
           <div className="paper-box p-6 bg-white border-2 border-zinc-900 shadow-[5px_5px_0px_#18181B] flex flex-col justify-between">
@@ -136,7 +166,7 @@ export default function GroupPage() {
               </div>
               <h2 className="text-xl font-black text-zinc-900">Create a Circle</h2>
               <p className="text-xs font-medium text-zinc-600 mt-1 leading-relaxed">
-                Start a fresh study circle. You&apos;ll get an invite code for your 2 classmates.
+                Start a fresh study circle. You&apos;ll get an invite code for your classmates.
               </p>
 
               <form onSubmit={createForm.handleSubmit(onCreateSubmit)} className="space-y-4 mt-5">
@@ -160,7 +190,7 @@ export default function GroupPage() {
                 <button
                   type="submit"
                   disabled={createForm.formState.isSubmitting}
-                  className="paper-btn w-full h-11 bg-purple-500 text-white hover:bg-purple-600 text-xs font-black flex items-center justify-center gap-1.5 mt-2"
+                  className="paper-btn w-full h-11 bg-purple-500 text-white hover:bg-purple-600 text-xs font-black flex items-center justify-center gap-1.5 mt-2 cursor-pointer"
                 >
                   {createForm.formState.isSubmitting ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -208,7 +238,7 @@ export default function GroupPage() {
                 <button
                   type="submit"
                   disabled={joinForm.formState.isSubmitting}
-                  className="paper-btn w-full h-11 bg-emerald-400 text-zinc-900 hover:bg-emerald-300 text-xs font-black flex items-center justify-center gap-1.5 mt-2"
+                  className="paper-btn w-full h-11 bg-emerald-400 text-zinc-900 hover:bg-emerald-300 text-xs font-black flex items-center justify-center gap-1.5 mt-2 cursor-pointer"
                 >
                   {joinForm.formState.isSubmitting ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -225,7 +255,7 @@ export default function GroupPage() {
           <form action={logout}>
             <button
               type="submit"
-              className="text-xs font-bold text-zinc-500 hover:text-zinc-900 inline-flex items-center gap-1 underline"
+              className="text-xs font-bold text-zinc-500 hover:text-zinc-900 inline-flex items-center gap-1 underline cursor-pointer"
             >
               <LogOut className="h-3 w-3" /> Sign Out
             </button>

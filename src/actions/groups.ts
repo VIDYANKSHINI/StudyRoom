@@ -11,6 +11,90 @@ function getZodErrorMessage(error: any): string {
   return error?.issues?.[0]?.message || error?.errors?.[0]?.message || 'Invalid input data'
 }
 
+/**
+ * Safely removes a user from their current circle, ending active sessions,
+ * transferring ownership to the oldest remaining member if needed, and logging the event.
+ */
+async function safelyLeaveCurrentCircle(supabase: any, userId: string) {
+  const { data: member } = await supabase
+    .from('group_members')
+    .select('group_id, role')
+    .eq('user_id', userId)
+    .maybeSingle()
+
+  if (!member) return
+
+  const oldGroupId = member.group_id
+
+  // 1. End any active study sessions for this user in old circle
+  await supabase
+    .from('study_sessions')
+    .update({ status: 'ended', ended_at: new Date().toISOString() })
+    .eq('group_id', oldGroupId)
+    .eq('user_id', userId)
+    .in('status', ['active', 'paused'])
+
+  // 2. Fetch other members of old circle
+  const { data: otherMembers } = await supabase
+    .from('group_members')
+    .select('user_id, role, joined_at')
+    .eq('group_id', oldGroupId)
+    .neq('user_id', userId)
+    .order('joined_at', { ascending: true })
+
+  // 3. Delete user from old circle
+  await supabase
+    .from('group_members')
+    .delete()
+    .eq('group_id', oldGroupId)
+    .eq('user_id', userId)
+
+  // 4. Transfer ownership if leaving user was owner and other members exist
+  if (member.role === 'owner' && otherMembers && otherMembers.length > 0) {
+    const nextOwner = otherMembers[0]
+    await supabase
+      .from('group_members')
+      .update({ role: 'owner' })
+      .eq('group_id', oldGroupId)
+      .eq('user_id', nextOwner.user_id)
+
+    await supabase
+      .from('groups')
+      .update({ created_by: nextOwner.user_id })
+      .eq('id', oldGroupId)
+  }
+
+  // 5. Log departure event
+  await supabase.from('study_events').insert({
+    group_id: oldGroupId,
+    user_id: userId,
+    event_type: 'member_left',
+    metadata: { action: 'switched_circle' },
+  })
+}
+
+export async function getCurrentUserCircle(): Promise<{ id: string; name: string; invite_code: string } | null> {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return null
+
+  const { data: member } = await supabase
+    .from('group_members')
+    .select('group_id')
+    .eq('user_id', user.id)
+    .maybeSingle()
+
+  if (!member) return null
+
+  const { data: group } = await supabase
+    .from('groups')
+    .select('id, name, invite_code')
+    .eq('id', member.group_id)
+    .maybeSingle()
+
+  return group || null
+}
+
 export async function createGroup(formData: FormData): Promise<ActionResult<{ group_id: string; invite_code: string }>> {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
@@ -25,27 +109,71 @@ export async function createGroup(formData: FormData): Promise<ActionResult<{ gr
 
   const invite_code = generateInviteCode()
 
+  // Safely leave existing circle if user is already in one
+  await safelyLeaveCurrentCircle(supabase, user.id)
+
+  // 1. Try atomic RPC
   const { data, error } = await supabase.rpc('create_group_with_member', {
     p_name: result.data.name,
     p_invite_code: invite_code,
   })
 
-  if (error) {
-    return { success: false, error: error.message }
-  }
-
   const response = data as { error?: string; success?: boolean; group_id?: string; invite_code?: string }
 
-  if (response?.error) {
-    return { success: false, error: response.error }
+  if (!error && response?.success && response?.group_id) {
+    revalidatePath('/dashboard')
+    revalidatePath('/study-room')
+    revalidatePath('/study-circle')
+    revalidatePath('/goals')
+    revalidatePath('/settings')
+    return {
+      success: true,
+      data: {
+        group_id: response.group_id,
+        invite_code: response.invite_code || invite_code,
+      },
+    }
   }
 
+  // 2. Direct creation fallback
+  const { data: newGroup, error: groupInsertErr } = await supabase
+    .from('groups')
+    .insert({
+      name: result.data.name,
+      invite_code,
+      created_by: user.id,
+      max_members: 100,
+    })
+    .select('id, invite_code')
+    .single()
+
+  if (groupInsertErr || !newGroup) {
+    return { success: false, error: groupInsertErr?.message || response?.error || 'Failed to create circle' }
+  }
+
+  await supabase.from('group_members').insert({
+    group_id: newGroup.id,
+    user_id: user.id,
+    role: 'owner',
+  })
+
+  await supabase.from('study_events').insert({
+    group_id: newGroup.id,
+    user_id: user.id,
+    event_type: 'member_joined',
+    metadata: { action: 'created_group' },
+  })
+
   revalidatePath('/dashboard')
+  revalidatePath('/study-room')
+  revalidatePath('/study-circle')
+  revalidatePath('/goals')
+  revalidatePath('/settings')
   return {
     success: true,
     data: {
-      group_id: response.group_id!,
-      invite_code: response.invite_code!,
+      group_id: newGroup.id,
+      invite_code: newGroup.invite_code,
     },
   }
 }
@@ -64,15 +192,30 @@ export async function joinGroup(formData: FormData): Promise<ActionResult<{ grou
 
   const inviteCode = result.data.invite_code
 
-  // Check if user is already in a circle
-  const { data: existingMember } = await supabase
+  // Find target circle by invite code
+  const { data: targetGroup, error: groupErr } = await supabase
+    .from('groups')
+    .select('id, name')
+    .eq('invite_code', inviteCode)
+    .single()
+
+  if (groupErr || !targetGroup) {
+    return { success: false, error: 'Invalid invitation code. No circle found with this code.' }
+  }
+
+  // Check if user is currently in a circle
+  const { data: currentMember } = await supabase
     .from('group_members')
     .select('group_id')
     .eq('user_id', user.id)
     .maybeSingle()
 
-  if (existingMember) {
-    return { success: false, error: 'You are already in a circle. You must leave your current circle to join another.' }
+  if (currentMember) {
+    if (currentMember.group_id === targetGroup.id) {
+      return { success: false, error: 'You are already a member of this study circle!' }
+    }
+    // Safely leave old circle to switch to the new one
+    await safelyLeaveCurrentCircle(supabase, user.id)
   }
 
   // 1. Try atomic RPC first
@@ -82,35 +225,16 @@ export async function joinGroup(formData: FormData): Promise<ActionResult<{ grou
 
   const response = data as { error?: string; success?: boolean; group_id?: string }
 
-  // If RPC succeeded, redirect directly
   if (!error && response?.success && response?.group_id) {
     revalidatePath('/dashboard')
     revalidatePath('/study-room')
     revalidatePath('/study-circle')
-    redirect('/dashboard')
+    revalidatePath('/goals')
+    revalidatePath('/settings')
+    return { success: true, data: { group_id: response.group_id } }
   }
 
-  const isFullError =
-    response?.error?.toLowerCase().includes('full') ||
-    error?.message?.toLowerCase().includes('full') ||
-    response?.error?.toLowerCase().includes('3 members')
-
-  // If error is NOT a full error, return error
-  if (!isFullError && (error || response?.error)) {
-    return { success: false, error: response?.error || error?.message || 'Failed to join circle' }
-  }
-
-  // 2. Direct Join Fallback: Bypasses old 3-member RPC check if database function hasn't been updated yet
-  const { data: targetGroup, error: groupErr } = await supabase
-    .from('groups')
-    .select('id')
-    .eq('invite_code', inviteCode)
-    .single()
-
-  if (groupErr || !targetGroup) {
-    return { success: false, error: 'Invalid invitation code. No circle found with this code.' }
-  }
-
+  // 2. Direct Join Fallback: Bypasses outdated RPC constraints
   const { error: insertErr } = await supabase
     .from('group_members')
     .insert({
@@ -134,7 +258,9 @@ export async function joinGroup(formData: FormData): Promise<ActionResult<{ grou
   revalidatePath('/dashboard')
   revalidatePath('/study-room')
   revalidatePath('/study-circle')
-  redirect('/dashboard')
+  revalidatePath('/goals')
+  revalidatePath('/settings')
+  return { success: true, data: { group_id: targetGroup.id } }
 }
 
 export async function getMyGroup() {
