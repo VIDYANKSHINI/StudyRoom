@@ -40,23 +40,21 @@ export default async function StudyRoomPage() {
     redirect('/group')
   }
 
-  // Fetch group members
+  // 1. Fetch group members safely
   const { data: rawMembers } = await supabase
     .from('group_members')
-    .select(`
-      id,
-      user_id,
-      role,
-      profiles (
-        id,
-        full_name,
-        avatar_url,
-        timezone
-      )
-    `)
+    .select('id, user_id, role, joined_at')
     .eq('group_id', groupId)
 
-  // Fetch active session for current user
+  const memberUserIds = (rawMembers || []).map((m: any) => m.user_id)
+  const { data: profiles } = await supabase
+    .from('profiles')
+    .select('id, full_name, avatar_url, timezone')
+    .in('id', memberUserIds.length > 0 ? memberUserIds : [user.id])
+
+  const profileMap = new Map((profiles || []).map((p: any) => [p.id, p]))
+
+  // 2. Fetch active session for current user
   const { data: activeSession } = await supabase
     .from('study_sessions')
     .select('*')
@@ -64,34 +62,36 @@ export default async function StudyRoomPage() {
     .eq('status', 'active')
     .maybeSingle()
 
-  // Fetch today's study sessions
+  // 3. Fetch today's study sessions
   const { data: sessions } = await supabase
     .from('study_sessions')
     .select('*')
     .eq('group_id', groupId)
     .gte('started_at', `${today}T00:00:00Z`)
 
-  // Fetch today's tasks
+  // 4. Fetch today's tasks
   const { data: tasks } = await supabase
     .from('tasks')
     .select('*')
     .eq('group_id', groupId)
     .or(`target_date.eq.${today},target_date.is.null`)
 
-  // Fetch recent study events
+  // 5. Fetch recent study events
   const { data: rawEvents } = await supabase
     .from('study_events')
-    .select(`
-      *,
-      profiles (
-        id,
-        full_name,
-        avatar_url
-      )
-    `)
+    .select('*')
     .eq('group_id', groupId)
     .order('created_at', { ascending: false })
     .limit(25)
+
+  const events = (rawEvents || []).map((e: any) => ({
+    ...e,
+    profiles: profileMap.get(e.user_id) || {
+      id: e.user_id,
+      full_name: 'Member',
+      avatar_url: null,
+    },
+  }))
 
   // Calculate member stats
   let myTodaySeconds = 0
@@ -135,7 +135,12 @@ export default async function StudyRoomPage() {
       id: m.id,
       user_id: m.user_id,
       role: m.role,
-      profiles: m.profiles,
+      profiles: profileMap.get(m.user_id) || {
+        id: m.user_id,
+        full_name: 'Member',
+        avatar_url: null,
+        timezone: 'Asia/Kolkata',
+      },
       todaySeconds: totalSeconds,
       studyStatus,
       completedTasks: completedTasksCount,
@@ -151,7 +156,7 @@ export default async function StudyRoomPage() {
       activeSession={activeSession}
       currentUserId={user.id}
       todayStudySeconds={myTodaySeconds}
-      events={rawEvents as any || []}
+      events={events as any}
     />
   )
 }

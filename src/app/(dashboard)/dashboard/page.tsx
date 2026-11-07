@@ -40,62 +40,64 @@ export default async function DashboardPage() {
     redirect('/group')
   }
 
-  // Fetch all members in this group with profiles
+  // 1. Fetch group members safely
   const { data: rawMembers } = await supabase
     .from('group_members')
-    .select(`
-      id,
-      user_id,
-      role,
-      profiles (
-        id,
-        full_name,
-        avatar_url,
-        timezone
-      )
-    `)
+    .select('id, user_id, role, joined_at')
     .eq('group_id', groupId)
 
-  // Fetch today's study sessions for this group
+  const memberUserIds = (rawMembers || []).map((m: any) => m.user_id)
+  const { data: profiles } = await supabase
+    .from('profiles')
+    .select('id, full_name, avatar_url, timezone')
+    .in('id', memberUserIds.length > 0 ? memberUserIds : [user.id])
+
+  const profileMap = new Map((profiles || []).map((p: any) => [p.id, p]))
+
+  // 2. Fetch today's study sessions for this group
   const { data: sessions } = await supabase
     .from('study_sessions')
     .select('*')
     .eq('group_id', groupId)
     .gte('started_at', `${today}T00:00:00Z`)
 
-  // Fetch today's tasks for this group
-  const { data: tasks } = await supabase
+  // 3. Fetch today's tasks for this group
+  const { data: rawTasks } = await supabase
     .from('tasks')
-    .select(`
-      *,
-      profiles (
-        full_name,
-        avatar_url
-      )
-    `)
+    .select('*')
     .eq('group_id', groupId)
     .or(`target_date.eq.${today},target_date.is.null`)
     .order('created_at', { ascending: true })
 
-  // Fetch recent study events with profiles
+  const tasks = (rawTasks || []).map((t: any) => ({
+    ...t,
+    profiles: {
+      full_name: profileMap.get(t.user_id)?.full_name || 'Member',
+      avatar_url: profileMap.get(t.user_id)?.avatar_url || null,
+    },
+  }))
+
+  // 4. Fetch recent study events
   const { data: rawEvents } = await supabase
     .from('study_events')
-    .select(`
-      *,
-      profiles (
-        id,
-        full_name,
-        avatar_url
-      )
-    `)
+    .select('*')
     .eq('group_id', groupId)
     .order('created_at', { ascending: false })
     .limit(20)
 
+  const events = (rawEvents || []).map((e: any) => ({
+    ...e,
+    profiles: profileMap.get(e.user_id) || {
+      id: e.user_id,
+      full_name: 'Member',
+      avatar_url: null,
+    },
+  }))
+
   // Process members with calculated study times and statuses
   const members: MemberData[] = (rawMembers || []).map((m: any) => {
     const userSessions = (sessions || []).filter((s) => s.user_id === m.user_id)
-    const userTasks = (tasks || []).filter((t) => t.user_id === m.user_id)
+    const userTasks = (rawTasks || []).filter((t) => t.user_id === m.user_id)
     const activeSession = userSessions.find((s) => s.status === 'active')
     const completedTasksCount = userTasks.filter((t) => t.is_completed).length
 
@@ -137,7 +139,12 @@ export default async function DashboardPage() {
       id: m.id,
       user_id: m.user_id,
       role: m.role,
-      profiles: m.profiles,
+      profiles: profileMap.get(m.user_id) || {
+        id: m.user_id,
+        full_name: 'Member',
+        avatar_url: null,
+        timezone: 'Asia/Kolkata',
+      },
       todaySeconds: totalSeconds,
       studyStatus,
       completedTasks: completedTasksCount,
@@ -150,8 +157,8 @@ export default async function DashboardPage() {
     <DashboardView
       initialGroup={group}
       initialMembers={members}
-      initialTasks={tasks as any || []}
-      initialEvents={rawEvents as any || []}
+      initialTasks={tasks as any}
+      initialEvents={events as any}
       currentUserId={user.id}
       todayDate={today}
     />

@@ -119,24 +119,30 @@ export async function getGroupMembers(groupId: string) {
 
   if (!myMember) return []
 
-  const { data: members } = await supabase
+  const { data: rawMembers } = await supabase
     .from('group_members')
-    .select(`
-      id,
-      group_id,
-      user_id,
-      role,
-      joined_at,
-      profiles (
-        id,
-        full_name,
-        avatar_url,
-        timezone
-      )
-    `)
+    .select('id, group_id, user_id, role, joined_at')
     .eq('group_id', groupId)
 
-  return members || []
+  if (!rawMembers || rawMembers.length === 0) return []
+
+  const memberIds = rawMembers.map((m) => m.user_id)
+  const { data: profiles } = await supabase
+    .from('profiles')
+    .select('id, full_name, avatar_url, timezone')
+    .in('id', memberIds)
+
+  const profileMap = new Map((profiles || []).map((p) => [p.id, p]))
+
+  return rawMembers.map((m) => ({
+    ...m,
+    profiles: profileMap.get(m.user_id) || {
+      id: m.user_id,
+      full_name: 'Member',
+      avatar_url: null,
+      timezone: 'Asia/Kolkata',
+    },
+  }))
 }
 
 export async function getDashboardData() {
