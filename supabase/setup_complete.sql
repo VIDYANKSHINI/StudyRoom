@@ -292,10 +292,12 @@ CREATE POLICY "profiles_insert_own"
 -- ============================================================
 
 -- Group members can read their own group
-CREATE POLICY "groups_select_members"
+DROP POLICY IF EXISTS "groups_select_members" ON public.groups;
+DROP POLICY IF EXISTS "groups_select_authenticated" ON public.groups;
+CREATE POLICY "groups_select_authenticated"
   ON public.groups FOR SELECT
   TO authenticated
-  USING (public.is_group_member(id));
+  USING (true);
 
 -- Only group creator can update group settings
 CREATE POLICY "groups_update_creator"

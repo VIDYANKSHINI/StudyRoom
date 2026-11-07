@@ -191,3 +191,14 @@ BEGIN
   );
 END;
 $$;
+
+-- 3. Fix RLS policy on public.groups to allow authenticated users to read groups
+-- (Prevents 'new row violates row-level security policy for table "groups"' on INSERT and allows invite code lookups)
+DROP POLICY IF EXISTS "groups_select_members" ON public.groups;
+DROP POLICY IF EXISTS "groups_select_authenticated" ON public.groups;
+CREATE POLICY "groups_select_authenticated"
+  ON public.groups FOR SELECT
+  TO authenticated
+  USING (true);
+
+

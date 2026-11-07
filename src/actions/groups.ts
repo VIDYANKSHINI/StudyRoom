@@ -135,30 +135,34 @@ export async function createGroup(formData: FormData): Promise<ActionResult<{ gr
     }
   }
 
-  // 2. Direct creation fallback
-  const { data: newGroup, error: groupInsertErr } = await supabase
+  // 2. Direct creation fallback (avoids .select() to prevent premature RLS check before member insertion)
+  const newGroupId = crypto.randomUUID()
+  const { error: groupInsertErr } = await supabase
     .from('groups')
     .insert({
+      id: newGroupId,
       name: result.data.name,
       invite_code,
       created_by: user.id,
       max_members: 100,
     })
-    .select('id, invite_code')
-    .single()
 
-  if (groupInsertErr || !newGroup) {
-    return { success: false, error: groupInsertErr?.message || response?.error || 'Failed to create circle' }
+  if (groupInsertErr) {
+    return { success: false, error: groupInsertErr.message }
   }
 
-  await supabase.from('group_members').insert({
-    group_id: newGroup.id,
+  const { error: memberInsertErr } = await supabase.from('group_members').insert({
+    group_id: newGroupId,
     user_id: user.id,
     role: 'owner',
   })
 
+  if (memberInsertErr) {
+    return { success: false, error: memberInsertErr.message }
+  }
+
   await supabase.from('study_events').insert({
-    group_id: newGroup.id,
+    group_id: newGroupId,
     user_id: user.id,
     event_type: 'member_joined',
     metadata: { action: 'created_group' },
@@ -172,8 +176,8 @@ export async function createGroup(formData: FormData): Promise<ActionResult<{ gr
   return {
     success: true,
     data: {
-      group_id: newGroup.id,
-      invite_code: newGroup.invite_code,
+      group_id: newGroupId,
+      invite_code,
     },
   }
 }
@@ -192,17 +196,6 @@ export async function joinGroup(formData: FormData): Promise<ActionResult<{ grou
 
   const inviteCode = result.data.invite_code
 
-  // Find target circle by invite code
-  const { data: targetGroup, error: groupErr } = await supabase
-    .from('groups')
-    .select('id, name')
-    .eq('invite_code', inviteCode)
-    .single()
-
-  if (groupErr || !targetGroup) {
-    return { success: false, error: 'Invalid invitation code. No circle found with this code.' }
-  }
-
   // Check if user is currently in a circle
   const { data: currentMember } = await supabase
     .from('group_members')
@@ -211,14 +204,22 @@ export async function joinGroup(formData: FormData): Promise<ActionResult<{ grou
     .maybeSingle()
 
   if (currentMember) {
-    if (currentMember.group_id === targetGroup.id) {
+    // Check if the invite code is for their existing circle
+    const { data: currentGroup } = await supabase
+      .from('groups')
+      .select('invite_code')
+      .eq('id', currentMember.group_id)
+      .maybeSingle()
+
+    if (currentGroup && currentGroup.invite_code === inviteCode) {
       return { success: false, error: 'You are already a member of this study circle!' }
     }
+
     // Safely leave old circle to switch to the new one
     await safelyLeaveCurrentCircle(supabase, user.id)
   }
 
-  // 1. Try atomic RPC first
+  // 1. Try atomic RPC first (runs with SECURITY DEFINER to bypass RLS)
   const { data, error } = await supabase.rpc('join_group_with_code', {
     p_invite_code: inviteCode,
   })
@@ -234,7 +235,22 @@ export async function joinGroup(formData: FormData): Promise<ActionResult<{ grou
     return { success: true, data: { group_id: response.group_id } }
   }
 
-  // 2. Direct Join Fallback: Bypasses outdated RPC constraints
+  // If RPC returned a specific error (like invalid code or circle full)
+  if (response?.error && !response.error.toLowerCase().includes('already in a group')) {
+    return { success: false, error: response.error }
+  }
+
+  // 2. Direct Join Fallback: Query target group (if RLS allows) and insert member
+  const { data: targetGroup, error: groupErr } = await supabase
+    .from('groups')
+    .select('id, name')
+    .eq('invite_code', inviteCode)
+    .maybeSingle()
+
+  if (groupErr || !targetGroup) {
+    return { success: false, error: response?.error || error?.message || 'Invalid invitation code. No circle found with this code.' }
+  }
+
   const { error: insertErr } = await supabase
     .from('group_members')
     .insert({
