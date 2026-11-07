@@ -1,0 +1,194 @@
+'use server'
+
+import { createClient } from '@/lib/supabase/server'
+import { createGroupSchema, joinGroupSchema } from '@/lib/validations'
+import { generateInviteCode } from '@/lib/utils'
+import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
+import { ActionResult } from './auth'
+
+function getZodErrorMessage(error: any): string {
+  return error?.issues?.[0]?.message || error?.errors?.[0]?.message || 'Invalid input data'
+}
+
+export async function createGroup(formData: FormData): Promise<ActionResult<{ group_id: string; invite_code: string }>> {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+
+  if (!user) return { success: false, error: 'Not authenticated' }
+
+  const raw = { name: formData.get('name') as string }
+  const result = createGroupSchema.safeParse(raw)
+  if (!result.success) {
+    return { success: false, error: getZodErrorMessage(result.error) }
+  }
+
+  const invite_code = generateInviteCode()
+
+  const { data, error } = await supabase.rpc('create_group_with_member', {
+    p_name: result.data.name,
+    p_invite_code: invite_code,
+  })
+
+  if (error) {
+    return { success: false, error: error.message }
+  }
+
+  const response = data as { error?: string; success?: boolean; group_id?: string; invite_code?: string }
+
+  if (response?.error) {
+    return { success: false, error: response.error }
+  }
+
+  revalidatePath('/dashboard')
+  return {
+    success: true,
+    data: {
+      group_id: response.group_id!,
+      invite_code: response.invite_code!,
+    },
+  }
+}
+
+export async function joinGroup(formData: FormData): Promise<ActionResult<{ group_id: string }>> {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+
+  if (!user) return { success: false, error: 'Not authenticated' }
+
+  const raw = { invite_code: (formData.get('invite_code') as string)?.toUpperCase().trim() }
+  const result = joinGroupSchema.safeParse(raw)
+  if (!result.success) {
+    return { success: false, error: getZodErrorMessage(result.error) }
+  }
+
+  const { data, error } = await supabase.rpc('join_group_with_code', {
+    p_invite_code: result.data.invite_code,
+  })
+
+  if (error) {
+    return { success: false, error: error.message }
+  }
+
+  const response = data as { error?: string; success?: boolean; group_id?: string }
+
+  if (response?.error) {
+    return { success: false, error: response.error }
+  }
+
+  revalidatePath('/dashboard')
+  redirect('/dashboard')
+}
+
+export async function getMyGroup() {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+
+  if (!user) return null
+
+  const { data: member } = await supabase
+    .from('group_members')
+    .select('group_id, role')
+    .eq('user_id', user.id)
+    .single()
+
+  if (!member) return null
+
+  const { data: group } = await supabase
+    .from('groups')
+    .select('*')
+    .eq('id', member.group_id)
+    .single()
+
+  return group
+}
+
+export async function getGroupMembers(groupId: string) {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+
+  if (!user) return []
+
+  // Verify user is in this group
+  const { data: myMember } = await supabase
+    .from('group_members')
+    .select('group_id')
+    .eq('user_id', user.id)
+    .eq('group_id', groupId)
+    .single()
+
+  if (!myMember) return []
+
+  const { data: members } = await supabase
+    .from('group_members')
+    .select(`
+      id,
+      group_id,
+      user_id,
+      role,
+      joined_at,
+      profiles (
+        id,
+        full_name,
+        avatar_url,
+        timezone
+      )
+    `)
+    .eq('group_id', groupId)
+
+  return members || []
+}
+
+export async function getDashboardData() {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+
+  if (!user) return null
+
+  // Get user's group
+  const { data: member } = await supabase
+    .from('group_members')
+    .select('group_id, role')
+    .eq('user_id', user.id)
+    .single()
+
+  if (!member) return null
+
+  const groupId = member.group_id
+  const today = new Date().toISOString().split('T')[0]
+
+  // Get group details
+  const [groupRes, membersRes, tasksRes, sessionsRes, eventsRes] = await Promise.all([
+    supabase.from('groups').select('*').eq('id', groupId).single(),
+    supabase
+      .from('group_members')
+      .select('id, group_id, user_id, role, joined_at, profiles(id, full_name, avatar_url, timezone)')
+      .eq('group_id', groupId),
+    supabase
+      .from('tasks')
+      .select('*')
+      .eq('group_id', groupId)
+      .or(`target_date.eq.${today},target_date.is.null`)
+      .order('created_at', { ascending: false }),
+    supabase
+      .from('study_sessions')
+      .select('*')
+      .eq('group_id', groupId)
+      .gte('started_at', `${today}T00:00:00Z`),
+    supabase
+      .from('study_events')
+      .select('*, profiles(id, full_name, avatar_url)')
+      .eq('group_id', groupId)
+      .order('created_at', { ascending: false })
+      .limit(20),
+  ])
+
+  return {
+    group: groupRes.data,
+    members: membersRes.data || [],
+    tasks: tasksRes.data || [],
+    sessions: sessionsRes.data || [],
+    events: eventsRes.data || [],
+    currentUserId: user.id,
+  }
+}
