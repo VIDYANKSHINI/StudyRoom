@@ -11,6 +11,7 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { getInitials, formatDate } from "@/lib/utils";
 import { LogOut, Settings, User } from "lucide-react";
+import { LeaveCircleButton } from "@/components/shared/leave-circle-button";
 
 interface DashboardHeaderProps {
   userFullName: string;
@@ -66,6 +67,9 @@ export function DashboardHeader({ userFullName, userId }: DashboardHeaderProps) 
             className="cursor-pointer font-bold text-xs p-2 rounded-lg hover:bg-yellow-100 flex items-center gap-2"
           >
             <Settings className="h-4 w-4 text-zinc-700" /> Circle Settings
+          </DropdownMenuItem>
+          <DropdownMenuItem className="cursor-pointer p-0" onSelect={(e) => e.preventDefault()}>
+            <LeaveCircleButton variant="dropdown" />
           </DropdownMenuItem>
           <DropdownMenuSeparator className="border-t border-zinc-200" />
           <form action={logout}>

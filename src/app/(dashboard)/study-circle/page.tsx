@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { RemoveMemberButton } from '@/components/shared/remove-member-button'
+import { LeaveCircleButton } from '@/components/shared/leave-circle-button'
 import { Clock, CheckSquare, Calendar, Globe, Shield, UserPlus, Users } from 'lucide-react'
 
 export const dynamic = 'force-dynamic'
@@ -86,29 +87,32 @@ export default async function StudyCirclePage() {
   return (
     <div className="space-y-8 max-w-5xl mx-auto">
       {/* Circle Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-card p-6 rounded-2xl border border-border shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-card p-6 rounded-2xl border-2 border-zinc-900 shadow-[4px_4px_0px_#18181B]">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight">{group.name}</h1>
+            <h1 className="text-2xl font-black tracking-tight text-zinc-900">{group.name}</h1>
             <Badge
               variant="outline"
-              className="text-xs border-[#7766D8]/30 text-[#7766D8] bg-[#7766D8]/5"
+              className="text-xs font-bold border-2 border-zinc-900 text-purple-900 bg-purple-100 shadow-[2px_2px_0px_#18181B]"
             >
               Study Circle
             </Badge>
           </div>
-          <p className="text-xs text-muted-foreground mt-1">
-            Private 3-member academic accountability unit. Created on {formatDate(group.created_at)}
+          <p className="text-xs font-semibold text-zinc-600 mt-1">
+            Academic accountability circle • Created on {formatDate(group.created_at)}
           </p>
         </div>
 
-        <div className="bg-muted px-4 py-2.5 rounded-xl border border-border">
-          <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider">
-            Invite Code
-          </p>
-          <p className="text-xl font-bold font-mono tracking-widest text-[#7766D8]">
-            {group.invite_code}
-          </p>
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="bg-yellow-50 px-4 py-2 rounded-xl border-2 border-zinc-900 shadow-[2px_2px_0px_#18181B]">
+            <p className="text-[10px] text-zinc-600 uppercase font-black tracking-wider">
+              Invite Code
+            </p>
+            <p className="text-xl font-black font-mono tracking-widest text-purple-600">
+              {group.invite_code}
+            </p>
+          </div>
+          <LeaveCircleButton />
         </div>
       </div>
 

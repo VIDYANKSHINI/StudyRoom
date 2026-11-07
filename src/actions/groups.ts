@@ -349,3 +349,80 @@ export async function removeMember(targetUserId: string): Promise<ActionResult> 
   revalidatePath('/goals')
   return { success: true }
 }
+
+export async function leaveCircle(): Promise<ActionResult> {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+
+  if (!user) return { success: false, error: 'Not authenticated' }
+
+  // Check user membership
+  const { data: member } = await supabase
+    .from('group_members')
+    .select('group_id, role')
+    .eq('user_id', user.id)
+    .single()
+
+  if (!member) {
+    return { success: false, error: 'You are not in any circle' }
+  }
+
+  const groupId = member.group_id
+
+  // 1. End any active study sessions for this user in this circle
+  await supabase
+    .from('study_sessions')
+    .update({ status: 'ended', ended_at: new Date().toISOString() })
+    .eq('group_id', groupId)
+    .eq('user_id', user.id)
+    .in('status', ['active', 'paused'])
+
+  // 2. Fetch other members
+  const { data: otherMembers } = await supabase
+    .from('group_members')
+    .select('user_id, role, joined_at')
+    .eq('group_id', groupId)
+    .neq('user_id', user.id)
+    .order('joined_at', { ascending: true })
+
+  // 3. Delete from group_members
+  const { error: delErr } = await supabase
+    .from('group_members')
+    .delete()
+    .eq('group_id', groupId)
+    .eq('user_id', user.id)
+
+  if (delErr) {
+    return { success: false, error: delErr.message }
+  }
+
+  // 4. If leaving user was owner and other members exist, transfer ownership to oldest member
+  if (member.role === 'owner' && otherMembers && otherMembers.length > 0) {
+    const nextOwner = otherMembers[0]
+    await supabase
+      .from('group_members')
+      .update({ role: 'owner' })
+      .eq('group_id', groupId)
+      .eq('user_id', nextOwner.user_id)
+
+    await supabase
+      .from('groups')
+      .update({ created_by: nextOwner.user_id })
+      .eq('id', groupId)
+  }
+
+  // 5. Log departure event
+  await supabase.from('study_events').insert({
+    group_id: groupId,
+    user_id: user.id,
+    event_type: 'member_left',
+    metadata: { action: 'left_circle' },
+  })
+
+  revalidatePath('/dashboard')
+  revalidatePath('/study-room')
+  revalidatePath('/study-circle')
+  revalidatePath('/goals')
+  revalidatePath('/settings')
+  return { success: true }
+}
