@@ -43,17 +43,19 @@ export default async function HistoryPage({ searchParams }: HistoryPageProps) {
 
   const groupId = member.group_id
 
-  // 1. Fetch group members
+  // 1. Fetch group members safely without nested PostgREST profiles join
   const { data: rawMembers } = await supabase
     .from('group_members')
-    .select(`
-      user_id,
-      profiles (
-        full_name,
-        avatar_url
-      )
-    `)
+    .select('user_id')
     .eq('group_id', groupId)
+
+  const memberUserIds = (rawMembers || []).map((m: any) => m.user_id)
+  const { data: profiles } = await supabase
+    .from('profiles')
+    .select('id, full_name, avatar_url')
+    .in('id', memberUserIds.length > 0 ? memberUserIds : [user.id])
+
+  const profileMap = new Map((profiles || []).map((p: any) => [p.id, p]))
 
   // 2. Fetch today & yesterday sessions to calculate overview cards
   const { data: recentSessions } = await supabase
@@ -74,10 +76,11 @@ export default async function HistoryPage({ searchParams }: HistoryPageProps) {
       }
     })
 
+    const profile = profileMap.get(m.user_id)
     return {
       user_id: m.user_id,
-      full_name: m.profiles?.full_name || 'Member',
-      avatar_url: m.profiles?.avatar_url || null,
+      full_name: profile?.full_name || 'Member',
+      avatar_url: profile?.avatar_url || null,
       todaySeconds: todaySecs,
       yesterdaySeconds: yesterdaySecs,
     }
@@ -105,13 +108,7 @@ export default async function HistoryPage({ searchParams }: HistoryPageProps) {
   const [dateSessionsRes, dateTasksRes, dateEventsRes] = await Promise.all([
     supabase
       .from('study_sessions')
-      .select(`
-        *,
-        profiles (
-          full_name,
-          avatar_url
-        )
-      `)
+      .select('*')
       .eq('group_id', groupId)
       .gte('started_at', `${selectedDate}T00:00:00Z`)
       .lte('started_at', `${selectedDate}T23:59:59Z`)
@@ -119,40 +116,42 @@ export default async function HistoryPage({ searchParams }: HistoryPageProps) {
 
     supabase
       .from('tasks')
-      .select(`
-        *,
-        profiles (
-          full_name,
-          avatar_url
-        )
-      `)
+      .select('*')
       .eq('group_id', groupId)
       .or(`target_date.eq.${selectedDate},and(target_date.is.null,created_at.gte.${selectedDate}T00:00:00Z,created_at.lt.${selectedDate}T23:59:59Z)`)
       .order('created_at', { ascending: true }),
 
     supabase
       .from('study_events')
-      .select(`
-        *,
-        profiles (
-          id,
-          full_name,
-          avatar_url
-        )
-      `)
+      .select('*')
       .eq('group_id', groupId)
       .gte('created_at', `${selectedDate}T00:00:00Z`)
       .lte('created_at', `${selectedDate}T23:59:59Z`)
       .order('created_at', { ascending: false }),
   ])
 
+  const daySessions = (dateSessionsRes.data || []).map((s: any) => ({
+    ...s,
+    profiles: profileMap.get(s.user_id) || { full_name: 'Member', avatar_url: null },
+  }))
+
+  const dayTasks = (dateTasksRes.data || []).map((t: any) => ({
+    ...t,
+    profiles: profileMap.get(t.user_id) || { full_name: 'Member', avatar_url: null },
+  }))
+
+  const dayEvents = (dateEventsRes.data || []).map((e: any) => ({
+    ...e,
+    profiles: profileMap.get(e.user_id) || { id: e.user_id, full_name: 'Member', avatar_url: null },
+  }))
+
   return (
     <HistoryView
       currentDate={selectedDate}
       members={membersOverview}
-      daySessions={dateSessionsRes.data as any || []}
-      dayTasks={dateTasksRes.data as any || []}
-      dayEvents={dateEventsRes.data as any || []}
+      daySessions={daySessions}
+      dayTasks={dayTasks}
+      dayEvents={dayEvents}
       monthActivityMap={monthActivityMap}
       initialYear={year}
       initialMonth={month}
