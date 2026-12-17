@@ -90,7 +90,7 @@ export function GoalsView({
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Academic Daily Goals</h1>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Plan and share academic milestones with your study circle.
+            Plan and share academic milestones with your group of friends.
           </p>
         </div>
 
@@ -163,7 +163,7 @@ export function GoalsView({
               }`}
               style={selectedMember === 'all' ? { backgroundColor: '#7766D8' } : undefined}
             >
-              All Circle
+              All Friends
             </button>
             {members.map((m) => (
               <button
