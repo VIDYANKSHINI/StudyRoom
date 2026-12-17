@@ -43,14 +43,14 @@ export default function SignupPage() {
   return (
     <div className="paper-box p-8 bg-white border-2 border-zinc-900 shadow-[6px_6px_0px_#18181B] max-w-md w-full">
       <div className="text-center mb-6">
-        <div className="w-12 h-12 rounded-xl bg-purple-500 border-2 border-zinc-900 shadow-[3px_3px_0px_#18181B] flex items-center justify-center text-white font-black text-xl mx-auto mb-3">
-          3
+        <div className="w-12 h-12 rounded-xl bg-purple-500 border-2 border-zinc-900 shadow-[3px_3px_0px_#18181B] flex items-center justify-center text-white font-black text-base tracking-tight mx-auto mb-3">
+          SR
         </div>
         <h1 className="text-2xl font-black tracking-tight text-zinc-900">
           Create Account
         </h1>
         <p className="text-xs font-bold text-zinc-500 mt-1">
-          Join your three-member study circle
+          Study and stay accountable with your group of friends
         </p>
       </div>
 
@@ -155,7 +155,7 @@ export default function SignupPage() {
 
       <div className="text-center mt-6 pt-4 border-t-2 border-zinc-900/10">
         <p className="text-xs font-bold text-zinc-600">
-          Already part of a circle?{" "}
+          Already have a StudyRoom account?{" "}
           <Link href="/login" className="text-purple-700 underline font-black hover:text-purple-900">
             Sign In here
           </Link>

@@ -32,7 +32,7 @@ export default function LoginPage() {
     const result = await login(formData);
 
     if (result.success) {
-      toast.success("Welcome back! Redirecting to study circle...");
+      toast.success("Welcome back! Redirecting to StudyRoom...");
       router.push("/dashboard");
       router.refresh();
     } else {
@@ -43,14 +43,14 @@ export default function LoginPage() {
   return (
     <div className="paper-box p-8 bg-white border-2 border-zinc-900 shadow-[6px_6px_0px_#18181B] max-w-md w-full">
       <div className="text-center mb-6">
-        <div className="w-12 h-12 rounded-xl bg-purple-500 border-2 border-zinc-900 shadow-[3px_3px_0px_#18181B] flex items-center justify-center text-white font-black text-xl mx-auto mb-3">
-          3
+        <div className="w-12 h-12 rounded-xl bg-purple-500 border-2 border-zinc-900 shadow-[3px_3px_0px_#18181B] flex items-center justify-center text-white font-black text-base tracking-tight mx-auto mb-3">
+          SR
         </div>
         <h1 className="text-2xl font-black tracking-tight text-zinc-900">
           Welcome Back
         </h1>
         <p className="text-xs font-bold text-zinc-500 mt-1">
-          Sign in to your private study circle
+          Sign in to your StudyRoom group
         </p>
       </div>
 
