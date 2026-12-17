@@ -15,10 +15,10 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: 'ThreeFold – Different paths. One study circle.',
+  title: 'StudyRoom – Different paths. One study group.',
   description:
-    'ThreeFold is a collaborative study tracking app for small groups of three. Track study hours, share daily goals, and stay accountable together.',
-  keywords: ['study', 'productivity', 'accountability', 'study circle', 'study tracker'],
+    'StudyRoom is a collaborative study tracking app for a group of friends. Track study hours, share daily goals, and stay accountable together.',
+  keywords: ['study', 'productivity', 'accountability', 'study group', 'studyroom', 'study tracker'],
 }
 
 export default function RootLayout({
