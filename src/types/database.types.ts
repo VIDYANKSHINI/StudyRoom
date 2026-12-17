@@ -1,5 +1,5 @@
 // ============================================================
-// ThreeFold - Database Type Definitions
+// StudyRoom - Database Type Definitions
 // Generated from Supabase schema
 // ============================================================
 
