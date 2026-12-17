@@ -26,16 +26,19 @@ export default async function AnalyticsPage() {
 
   const groupId = member.group_id
 
-  // Fetch group members
+  // Fetch group members safely without nested PostgREST profiles join
   const { data: rawMembers } = await supabase
     .from('group_members')
-    .select(`
-      user_id,
-      profiles (
-        full_name
-      )
-    `)
+    .select('user_id')
     .eq('group_id', groupId)
+
+  const memberUserIds = (rawMembers || []).map((m: any) => m.user_id)
+  const { data: profiles } = await supabase
+    .from('profiles')
+    .select('id, full_name')
+    .in('id', memberUserIds.length > 0 ? memberUserIds : [user.id])
+
+  const profileMap = new Map((profiles || []).map((p: any) => [p.id, p]))
 
   // Fetch all sessions for group
   const { data: sessions } = await supabase
@@ -51,18 +54,19 @@ export default async function AnalyticsPage() {
 
   // Process data per member
   let totalStudySeconds = 0
-  let totalTasksCount = tasks?.length || 0
-  let completedTasksCount = tasks?.filter((t) => t.is_completed).length || 0
+  const totalTasksCount = tasks?.length || 0
+  const completedTasksCount = tasks?.filter((t) => t.is_completed).length || 0
 
   const members = (rawMembers || []).map((m: any) => {
     const userSessions = (sessions || []).filter((s) => s.user_id === m.user_id)
     const userTasks = (tasks || []).filter((t) => t.user_id === m.user_id)
     const uStudy = userSessions.reduce((acc, s) => acc + (s.duration_seconds || 0), 0)
     totalStudySeconds += uStudy
+    const profile = profileMap.get(m.user_id)
 
     return {
       user_id: m.user_id,
-      full_name: m.profiles?.full_name || 'Member',
+      full_name: profile?.full_name || 'Member',
       total_study_seconds: uStudy,
       total_tasks: userTasks.length,
       completed_tasks: userTasks.filter((t) => t.is_completed).length,
