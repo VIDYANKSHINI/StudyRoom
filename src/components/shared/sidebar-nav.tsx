@@ -17,7 +17,7 @@ const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: Home },
   { href: "/goals", label: "My Goals", icon: CheckSquare },
   { href: "/study-room", label: "Study Room", icon: Video },
-  { href: "/study-circle", label: "Study Circle", icon: Users },
+  { href: "/study-circle", label: "Study Group", icon: Users },
   { href: "/history", label: "History", icon: Calendar },
   { href: "/analytics", label: "Analytics", icon: BarChart2 },
   { href: "/settings", label: "Settings", icon: Settings },
