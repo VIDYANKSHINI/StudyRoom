@@ -21,15 +21,15 @@ export default function LandingPage() {
       <nav className="border-b-2 border-zinc-900 bg-white sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-purple-500 border-2 border-zinc-900 shadow-[3px_3px_0px_0px_#18181B] flex items-center justify-center text-white font-black text-lg">
-              3
+            <div className="w-10 h-10 rounded-xl bg-purple-500 border-2 border-zinc-900 shadow-[3px_3px_0px_0px_#18181B] flex items-center justify-center text-white font-black text-base tracking-tight">
+              SR
             </div>
             <div>
               <span className="font-black text-2xl tracking-tight block leading-none">
-                ThreeFold
+                StudyRoom
               </span>
               <span className="text-[10px] font-bold uppercase tracking-wider text-purple-700">
-                The 3-Member Circle
+                Group Study Workspace
               </span>
             </div>
           </div>
@@ -58,35 +58,35 @@ export default function LandingPage() {
           {/* Top Sticker Badge */}
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border-2 border-zinc-900 bg-yellow-200 shadow-[3px_3px_0px_0px_#18181B] text-xs font-black uppercase tracking-wider mb-8">
             <Sparkles className="h-4 w-4 fill-current text-zinc-900" />
-            <span>Private Study Room for Three Friends</span>
+            <span>Private Study Room for Your Group of Friends</span>
           </div>
 
           {/* Big Punchy Headline */}
           <h1 className="text-5xl sm:text-7xl lg:text-8xl font-black tracking-tight leading-[1.05] mb-6">
             Different paths. <br />
             <span className="inline-block relative">
-              <span className="relative z-10 text-purple-600">One study circle.</span>
+              <span className="relative z-10 text-purple-600">One study group.</span>
               <span className="absolute -bottom-2 left-0 w-full h-4 bg-yellow-300 border-2 border-zinc-900 -rotate-1 -z-0" />
             </span>
           </h1>
 
           <p className="text-lg sm:text-xl font-medium text-zinc-700 max-w-2xl mx-auto mb-10 leading-relaxed">
             Different colleges, different syllabuses, different schedules. Study
-            independently while sharing real daily goals, live timers, and total
-            accountability.
+            with your group of friends while sharing real daily goals, live
+            timers, and genuine accountability.
           </p>
 
           {/* CTA Buttons */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link href="/signup">
               <button className="px-8 py-4 rounded-2xl text-base font-black border-2 border-zinc-900 bg-purple-500 text-white hover:bg-purple-600 shadow-[5px_5px_0px_0px_#18181B] transition-all hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[7px_7px_0px_0px_#18181B] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none flex items-center gap-2">
-                Create Your Study Circle
+                Create Your Study Group
                 <ArrowRight className="h-5 w-5" />
               </button>
             </Link>
             <Link href="/login">
               <button className="px-8 py-4 rounded-2xl text-base font-black border-2 border-zinc-900 bg-white text-zinc-900 hover:bg-zinc-50 shadow-[5px_5px_0px_0px_#18181B] transition-all hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[7px_7px_0px_0px_#18181B] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none">
-                Enter Existing Circle
+                Join an Existing Group
               </button>
             </Link>
           </div>
@@ -94,7 +94,7 @@ export default function LandingPage() {
           {/* Feature Highlights Pills */}
           <div className="mt-12 flex flex-wrap items-center justify-center gap-3">
             {[
-              { label: "Strict 3-Member Cap", bg: "bg-emerald-200" },
+              { label: "Built for Friend Groups", bg: "bg-emerald-200" },
               { label: "Database Timestamp Timers", bg: "bg-cyan-200" },
               { label: "Google Meet Integrated", bg: "bg-rose-200" },
               { label: "Live Realtime Sync", bg: "bg-amber-200" },
@@ -113,7 +113,7 @@ export default function LandingPage() {
       {/* Marquee Ticker Strip */}
       <div className="border-b-2 border-zinc-900 bg-yellow-300 py-3 overflow-hidden select-none font-black text-sm uppercase tracking-widest text-zinc-900">
         <div className="flex gap-8 whitespace-nowrap animate-none justify-around">
-          <span>⚡ 3 FRIENDS ONLY</span>
+          <span>⚡ GROUP OF FRIENDS</span>
           <span>•</span>
           <span>🎯 INDIVIDUAL DAILY GOALS</span>
           <span>•</span>
