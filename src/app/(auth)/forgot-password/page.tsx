@@ -42,86 +42,82 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-12 bg-muted/30">
-      <div className="w-full max-w-sm">
-        <div className="text-center mb-8">
-          <div
-            className="w-12 h-12 rounded-xl flex items-center justify-center text-white font-bold text-lg mx-auto mb-4"
-            style={{ background: 'linear-gradient(135deg, #7766D8, #9955CC)' }}
-          >
-            3F
-          </div>
-          <h1 className="text-2xl font-bold">Forgot your password?</h1>
-          <p className="text-muted-foreground text-sm mt-1">
-            Enter your email and we&apos;ll send you a reset link.
-          </p>
+    <div className="paper-box p-8 bg-white border-2 border-zinc-900 shadow-[6px_6px_0px_#18181B] max-w-md w-full">
+      <div className="text-center mb-6">
+        <div className="w-12 h-12 rounded-xl bg-purple-500 border-2 border-zinc-900 shadow-[3px_3px_0px_#18181B] flex items-center justify-center text-white font-black text-base tracking-tight mx-auto mb-3">
+          SR
         </div>
+        <h1 className="text-2xl font-black tracking-tight text-zinc-900">Forgot your password?</h1>
+        <p className="text-xs font-bold text-zinc-500 mt-1">
+          Enter your StudyRoom email and we&apos;ll send you a reset link.
+        </p>
+      </div>
 
-        {sent ? (
-          <div className="text-center space-y-4">
-            <div
-              className="w-16 h-16 rounded-full flex items-center justify-center mx-auto"
-              style={{ backgroundColor: '#7766D820' }}
-            >
-              <Mail className="w-8 h-8" style={{ color: '#7766D8' }} />
-            </div>
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              If an account exists for that email, you&apos;ll receive a password reset link
-              shortly.
-            </p>
-            <Link href="/login">
-              <Button variant="outline" className="w-full">
-                Back to login
-              </Button>
-            </Link>
+      {sent ? (
+        <div className="text-center space-y-4">
+          <div className="w-16 h-16 rounded-2xl bg-purple-100 border-2 border-zinc-900 shadow-[3px_3px_0px_#18181B] flex items-center justify-center mx-auto">
+            <Mail className="w-8 h-8 text-purple-600" />
           </div>
-        ) : (
-          <>
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-              {serverError && (
-                <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive text-sm">
-                  {serverError}
-                </div>
-              )}
-              <div className="space-y-1.5">
-                <Label htmlFor="email">Email address</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  autoComplete="email"
-                  placeholder="you@example.com"
-                  {...register('email')}
-                  aria-invalid={!!errors.email}
-                />
-                {errors.email && (
-                  <p className="text-xs text-destructive">{errors.email.message}</p>
-                )}
+          <p className="text-xs font-medium text-zinc-600 leading-relaxed">
+            If an account exists for that email, you&apos;ll receive a password reset link
+            shortly.
+          </p>
+          <Link href="/login" className="block">
+            <Button variant="outline" className="w-full border-2 border-zinc-900 rounded-xl font-bold shadow-[2px_2px_0px_#18181B]">
+              Back to Sign In
+            </Button>
+          </Link>
+        </div>
+      ) : (
+        <>
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+            {serverError && (
+              <div className="p-3 rounded-xl bg-rose-50 border-2 border-rose-500 text-rose-700 text-xs font-bold">
+                {serverError}
               </div>
-              <Button
-                type="submit"
-                className="w-full text-white font-semibold"
-                disabled={isLoading}
-                style={{ backgroundColor: '#7766D8' }}
-              >
-                {isLoading ? (
-                  <>
-                    <Loader2 className="mr-2 w-4 h-4 animate-spin" />
-                    Sending…
-                  </>
-                ) : (
-                  'Send reset link'
-                )}
-              </Button>
-            </form>
-            <p className="text-center text-sm text-muted-foreground mt-6">
+            )}
+            <div className="space-y-1.5">
+              <Label htmlFor="email" className="text-xs font-bold text-zinc-900 uppercase">
+                Email Address
+              </Label>
+              <Input
+                id="email"
+                type="email"
+                autoComplete="email"
+                placeholder="you@college.edu"
+                {...register('email')}
+                aria-invalid={!!errors.email}
+                className="border-2 border-zinc-900 rounded-xl font-medium focus-visible:ring-0 focus-visible:border-purple-600"
+              />
+              {errors.email && (
+                <p className="text-xs font-bold text-rose-600">{errors.email.message}</p>
+              )}
+            </div>
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="paper-btn w-full h-12 bg-purple-500 text-white hover:bg-purple-600 text-sm font-black flex items-center justify-center gap-2 shadow-[3px_3px_0px_#18181B]"
+            >
+              {isLoading ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  Sending…
+                </>
+              ) : (
+                'Send Reset Link'
+              )}
+            </button>
+          </form>
+          <div className="text-center mt-6 pt-4 border-t-2 border-zinc-900/10">
+            <p className="text-xs font-bold text-zinc-600">
               Remember your password?{' '}
-              <Link href="/login" className="font-medium hover:underline" style={{ color: '#7766D8' }}>
-                Sign in
+              <Link href="/login" className="text-purple-700 underline font-black hover:text-purple-900">
+                Sign In
               </Link>
             </p>
-          </>
-        )}
-      </div>
+          </div>
+        </>
+      )}
     </div>
   )
 }
