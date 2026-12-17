@@ -1,7 +1,7 @@
-# ThreeFold 📐
+# StudyRoom 📚
 
-> **Private Academic Accountability Circle for Exactly Three Friends.**  
-> Different colleges. Different syllabuses. Different schedules. Zero excuses.
+> **Collaborative Study Room & Academic Accountability App for Your Group of Friends.**  
+> Different colleges. Different syllabuses. Different schedules. One shared StudyRoom.
 
 Built with **Next.js 16 (App Router + Turbopack)**, **Supabase (PostgreSQL + RLS + Realtime)**, and **Tailwind CSS v4** styled in a bold **Paperfolio (Neo-Brutalist / Paper-Cut)** design system.
 
@@ -9,13 +9,13 @@ Built with **Next.js 16 (App Router + Turbopack)**, **Supabase (PostgreSQL + RLS
 
 ## ✨ Features
 
-- **🔒 Strict 3-Member Circles**: Enforced at the PostgreSQL database level with unique constraints. A circle cannot exceed 3 members, keeping accountability tight and intimate.
+- **👥 Flexible Group of Friends**: Invite your study squad using an 8-character invite code (supports scalable friend groups, seamless group switching, leaving anytime, and admin member management).
 - **⏱️ Server-Verified Study Timers**: Timers are backed by database timestamps (`started_at`, `paused_at`, elapsed seconds calculations). Refreshing or closing tabs never alters or loses study progress.
-- **👥 Circle-Wide Transparency**: Real-time visibility into all 3 friends' live study status (`Studying Now`, `On Break`, `Done for Today`), daily goals, task progress, and cumulative study hours.
+- **🔴 Group-Wide Live Transparency**: Real-time visibility into all your friends' live study status (`Studying Now`, `On Break`, `Done for Today`), daily goals, task progress, and cumulative study hours.
 - **🎯 Individual Syllabuses & Goals**: Daily tasks with custom priorities (`High`, `Medium`, `Low`), completion toggling, and progress percentages.
-- **📹 Shared Study Room & Google Meet Sync**: One-click Google Meet integration for spontaneous co-working sessions alongside live timers.
+- **📹 Shared Study Room & Google Meet Sync**: One-click Google Meet integration for co-working sessions alongside independent personal timers.
 - **📊 Analytics & Activity History**: Daily and weekly study duration breakdown charts (powered by Recharts), calendar-based historical archive, and live activity stream.
-- **🎨 Neo-Brutalist Paperfolio UI**: Crisp 2px solid borders, brutal hard offset shadows (`4px 4px 0px #18181B`), playful pastel sticker badges, and tactile tactile press states.
+- **🎨 Neo-Brutalist Paperfolio UI**: Crisp 2px solid borders, hard offset shadows (`4px 4px 0px #18181B`), playful pastel sticker badges, and tactile press states.
 
 ---
 
@@ -34,14 +34,14 @@ Built with **Next.js 16 (App Router + Turbopack)**, **Supabase (PostgreSQL + RLS
 ## 📂 Project Architecture
 
 ```
-threefold/
+studyroom/
 ├── src/
 │   ├── actions/           # Next.js Server Actions (Auth, Groups, Sessions, Tasks, Meet, Analytics)
 │   ├── app/
 │   │   ├── (auth)/        # Login, Signup, Forgot/Reset Password routes
-│   │   ├── (dashboard)/   # Authenticated circle workspace (Goals, Study Room, History, Analytics)
+│   │   ├── (dashboard)/   # Authenticated group workspace (Goals, Study Room, History, Analytics)
 │   │   ├── auth/          # Supabase Auth callback handler
-│   │   ├── group/         # Circle onboarding (Create / Join with 6-char code)
+│   │   ├── group/         # Group onboarding (Create / Join / Switch with 8-char code)
 │   │   ├── globals.css    # Paperfolio CSS variables & neo-brutalist utility classes
 │   │   ├── layout.tsx     # Root layout with Geist font providers and Sonner toaster
 │   │   └── page.tsx       # Interactive Paperfolio landing page
@@ -110,8 +110,14 @@ Visit [http://localhost:3000](http://localhost:3000) to view your application.
 ## 🔒 Security & Privacy
 
 - **Row Level Security (RLS)** is strictly active on all tables.
-- Circle members can only view data from their own designated 3-member group.
+- Group members can only view study data, tasks, and activity logs from their own study group.
 - All session operations run through atomic security-definer PostgreSQL functions.
+
+---
+
+## 🐳 Docker & DevOps Guide
+
+Want to containerize **StudyRoom** with Docker and set up a CI/CD pipeline? Check out the complete step-by-step guide in [`guide.md`](./guide.md).
 
 ---
 
