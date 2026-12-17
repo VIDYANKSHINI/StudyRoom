@@ -134,10 +134,10 @@ export default function LandingPage() {
             Core Architecture
           </div>
           <h2 className="text-4xl sm:text-5xl font-black tracking-tight">
-            Built for 3 friends who mean business.
+            Built for a group of friends who mean business.
           </h2>
           <p className="text-zinc-600 font-medium text-base mt-2 max-w-xl mx-auto">
-            Not a generic Pomodoro timer. A private, shared accountability circle.
+            Not a generic Pomodoro timer. A private, shared accountability space for your whole study squad.
           </p>
         </div>
 
@@ -148,11 +148,11 @@ export default function LandingPage() {
               <div className="w-12 h-12 rounded-xl bg-purple-100 border-2 border-zinc-900 shadow-[3px_3px_0px_#18181B] flex items-center justify-center mb-4">
                 <BookOpen className="h-6 w-6 text-purple-700" />
               </div>
-              <span className="paper-badge bg-purple-200 mb-2">My Goals</span>
+              <span className="paper-badge bg-purple-200 mb-2">Daily Goals</span>
               <h3 className="text-xl font-black mt-2 mb-2">Individual Syllabuses</h3>
               <p className="text-sm text-zinc-600 leading-relaxed font-medium">
                 Add your own subjects, coding assignments, or exam prep. See your
-                friends' goals side-by-side with priority tags.
+                friends&apos; daily targets side-by-side with priority tags.
               </p>
             </div>
             <div className="mt-6 pt-4 border-t-2 border-zinc-900/10 flex items-center gap-2 text-xs font-bold text-purple-700">
@@ -187,8 +187,8 @@ export default function LandingPage() {
               <span className="paper-badge bg-rose-200 mb-2">Room Sync</span>
               <h3 className="text-xl font-black mt-2 mb-2">Shared Google Meet</h3>
               <p className="text-sm text-zinc-600 leading-relaxed font-medium">
-                One common room URL for your trio. Copy, open in 1-click, and
-                study together while keeping personal timers running.
+                One common room URL for your group of friends. Copy, open in
+                1-click, and study together while keeping personal timers running.
               </p>
             </div>
             <div className="mt-6 pt-4 border-t-2 border-zinc-900/10 flex items-center gap-2 text-xs font-bold text-rose-700">
@@ -203,8 +203,8 @@ export default function LandingPage() {
                 <span className="paper-badge bg-amber-200 mb-2">Accountability</span>
                 <h3 className="text-2xl font-black">Live Study Activity Feed</h3>
                 <p className="text-sm text-zinc-600 font-medium mt-1">
-                  When Vidyankshini starts studying or Rasika completes a coding problem,
-                  the whole circle gets notified in real-time.
+                  When a friend starts studying or completes a coding milestone,
+                  everyone in your study group gets notified in real-time.
                 </p>
               </div>
               <div className="w-12 h-12 rounded-xl bg-amber-200 border-2 border-zinc-900 shadow-[3px_3px_0px_#18181B] flex items-center justify-center flex-shrink-0">
@@ -215,11 +215,11 @@ export default function LandingPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4 text-xs font-bold">
               <div className="p-3 bg-white rounded-xl border-2 border-zinc-900 shadow-[2px_2px_0px_#18181B] flex items-center gap-2">
                 <span className="text-emerald-500 text-sm">▶️</span>
-                <span>Vidyankshini started studying</span>
+                <span>Aarav started a focus session</span>
               </div>
               <div className="p-3 bg-white rounded-xl border-2 border-zinc-900 shadow-[2px_2px_0px_#18181B] flex items-center gap-2">
                 <span className="text-purple-500 text-sm">✅</span>
-                <span>Rasika finished "DSA Arrays"</span>
+                <span>Riya finished &quot;DSA Arrays&quot;</span>
               </div>
             </div>
           </div>
@@ -249,27 +249,27 @@ export default function LandingPage() {
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-14">
             <span className="paper-badge bg-emerald-200 mb-2">Setup Guide</span>
-            <h2 className="text-4xl font-black">How to start with your circle</h2>
+            <h2 className="text-4xl font-black">How to start with your group</h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
               {
                 step: "01",
-                title: "Create Circle",
-                desc: "Sign up and create your ThreeFold circle. You get a unique 8-character invite code.",
+                title: "Create Study Group",
+                desc: "Sign up and create your StudyRoom group. You get a unique 8-character invite code right away.",
                 color: "bg-purple-200",
               },
               {
                 step: "02",
-                title: "Two Friends Join",
-                desc: "Your two study buddies sign up and enter your invite code. The 4th member is strictly rejected.",
+                title: "Friends Join In",
+                desc: "Share your invite code with your group of friends or classmates so everyone syncs inside one shared space.",
                 color: "bg-yellow-200",
               },
               {
                 step: "03",
                 title: "Study & Sync",
-                desc: "Add your personal academic goals, trigger the study timer, and see everyone's live progress.",
+                desc: "Add your personal academic goals, start the focus timer, and see everyone's live progress.",
                 color: "bg-emerald-200",
               },
             ].map((s) => (
@@ -303,13 +303,13 @@ export default function LandingPage() {
               Stop procrastinating in isolation.
             </h2>
             <p className="text-purple-100 font-medium text-base">
-              Bring your two closest study partners together. One private circle,
-              independent study paths.
+              Bring your group of friends and study partners together. One shared
+              StudyRoom, independent study paths.
             </p>
             <div className="pt-2">
               <Link href="/signup">
                 <button className="px-8 py-4 rounded-2xl text-base font-black border-2 border-zinc-900 bg-yellow-300 text-zinc-900 hover:bg-yellow-200 shadow-[4px_4px_0px_0px_#18181B] transition-all hover:translate-x-[-2px] hover:translate-y-[-2px] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none inline-flex items-center gap-2">
-                  Launch Your Circle Today <ArrowRight className="h-5 w-5" />
+                  Launch Your StudyRoom <ArrowRight className="h-5 w-5" />
                 </button>
               </Link>
             </div>
@@ -321,12 +321,12 @@ export default function LandingPage() {
       <footer className="border-t-2 border-zinc-900 bg-white py-8 px-4 text-center text-xs font-bold text-zinc-600">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-md bg-purple-500 border-1.5 border-zinc-900 text-white font-black text-xs flex items-center justify-center">
-              3
+            <div className="w-6 h-6 rounded-md bg-purple-500 border-1.5 border-zinc-900 text-white font-black text-[10px] flex items-center justify-center">
+              SR
             </div>
-            <span className="font-black text-sm text-zinc-900">ThreeFold</span>
+            <span className="font-black text-sm text-zinc-900">StudyRoom</span>
           </div>
-          <p>© 2026 ThreeFold. Different paths. One study circle.</p>
+          <p>© 2026 StudyRoom. Different paths. One study group.</p>
         </div>
       </footer>
     </div>
