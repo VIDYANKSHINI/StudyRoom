@@ -30,27 +30,24 @@ export default async function ProfilePage() {
   return (
     <div className="space-y-6 max-w-2xl mx-auto">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Your Profile</h1>
-        <p className="text-xs text-muted-foreground mt-0.5">
-          Manage your personal information and study identity.
+        <h1 className="text-2xl font-black tracking-tight text-zinc-900">Your Profile</h1>
+        <p className="text-xs font-semibold text-zinc-600 mt-0.5">
+          Manage your personal information and StudyRoom identity.
         </p>
       </div>
 
-      <Card className="border-border">
+      <Card className="border-2 border-zinc-900 shadow-[4px_4px_0px_#18181B] bg-white rounded-2xl">
         <CardHeader>
           <div className="flex items-center gap-4">
-            <Avatar className="h-16 w-16">
-              <AvatarFallback
-                className="text-white text-lg font-bold"
-                style={{ background: 'linear-gradient(135deg, #7766D8, #A99BFA)' }}
-              >
+            <Avatar className="h-16 w-16 border-2 border-zinc-900 shadow-[2px_2px_0px_#18181B]">
+              <AvatarFallback className="text-white text-lg font-black bg-purple-600">
                 {getInitials(profile?.full_name || 'User')}
               </AvatarFallback>
             </Avatar>
             <div>
-              <CardTitle className="text-lg">{profile?.full_name}</CardTitle>
-              <CardDescription className="text-xs flex items-center gap-1.5 mt-0.5">
-                <Mail className="h-3.5 w-3.5 text-muted-foreground" /> {user.email}
+              <CardTitle className="text-lg font-black text-zinc-900">{profile?.full_name}</CardTitle>
+              <CardDescription className="text-xs font-semibold text-zinc-600 flex items-center gap-1.5 mt-0.5">
+                <Mail className="h-3.5 w-3.5 text-zinc-500" /> {user.email}
               </CardDescription>
             </div>
           </div>
@@ -64,30 +61,35 @@ export default async function ProfilePage() {
             className="space-y-4"
           >
             <div className="space-y-2">
-              <Label htmlFor="full_name">Full Name</Label>
+              <Label htmlFor="full_name" className="text-xs font-bold uppercase text-zinc-900">Full Name</Label>
               <Input
                 id="full_name"
                 name="full_name"
                 defaultValue={profile?.full_name || ''}
                 required
+                className="border-2 border-zinc-900 rounded-xl font-medium"
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="timezone">Timezone</Label>
+              <Label htmlFor="timezone" className="text-xs font-bold uppercase text-zinc-900">Timezone</Label>
               <Input
                 id="timezone"
                 name="timezone"
                 defaultValue={profile?.timezone || 'Asia/Kolkata'}
                 required
+                className="border-2 border-zinc-900 rounded-xl font-medium"
               />
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-[11px] font-medium text-zinc-500">
                 Used to align study hour rollovers and daily activity logs.
               </p>
             </div>
 
             <div className="pt-2">
-              <Button type="submit" className="text-white" style={{ backgroundColor: '#7766D8' }}>
+              <Button
+                type="submit"
+                className="paper-btn bg-purple-500 hover:bg-purple-600 text-white border-2 border-zinc-900 shadow-[3px_3px_0px_#18181B] font-black text-xs"
+              >
                 <Save className="mr-2 h-4 w-4" /> Save Profile
               </Button>
             </div>
