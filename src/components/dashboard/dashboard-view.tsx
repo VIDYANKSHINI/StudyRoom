@@ -114,17 +114,17 @@ export function DashboardView({
         <div>
           <div className="flex items-center gap-2">
             <span className="paper-badge bg-purple-300 text-purple-950 font-black">
-              CIRCLE DASHBOARD
+              GROUP DASHBOARD
             </span>
             <span className="paper-badge bg-white text-zinc-800">
-              {members.length} Members in Circle
+              {members.length} {members.length === 1 ? 'Friend' : 'Friends'} in Group
             </span>
           </div>
           <h1 className="text-3xl font-black tracking-tight text-zinc-900 mt-2">
             {initialGroup.name}
           </h1>
           <p className="text-xs font-bold text-zinc-600 mt-1">
-            Different paths. One study circle. • Date: <span className="underline decoration-purple-500 decoration-2">{todayDate}</span>
+            Different paths. One study group. • Date: <span className="underline decoration-purple-500 decoration-2">{todayDate}</span>
           </p>
         </div>
 
@@ -153,7 +153,7 @@ export function DashboardView({
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <h2 className="text-xl font-black tracking-tight text-zinc-900">
-              Study Circle Presence
+              Group Study Presence
             </h2>
             <span className="paper-badge bg-yellow-200 text-xs font-black">
               {members.length} Active
@@ -186,9 +186,9 @@ export function DashboardView({
             <div className="w-12 h-12 rounded-xl bg-purple-100 border-2 border-zinc-900 flex items-center justify-center mb-2 shadow-[2px_2px_0px_#18181B]">
               <Users className="h-6 w-6 text-purple-700" />
             </div>
-            <p className="text-sm font-black text-zinc-800">Invite More Friends</p>
+            <p className="text-sm font-black text-zinc-800">Invite Your Group of Friends</p>
             <p className="text-xs font-medium text-zinc-600 mt-1 max-w-[200px]">
-              Share circle invite code:
+              Share group invite code:
             </p>
             <span className="paper-badge bg-yellow-300 text-zinc-900 font-mono font-black mt-2 text-sm px-3 py-1">
               {initialGroup.invite_code}
@@ -210,7 +210,7 @@ export function DashboardView({
         </div>
 
         <div className="paper-box p-4 bg-emerald-50">
-          <span className="paper-badge bg-emerald-200 text-[10px] mb-2">Circle Total Today</span>
+          <span className="paper-badge bg-emerald-200 text-[10px] mb-2">Group Total Today</span>
           <div className="text-3xl font-black font-mono text-emerald-700 mt-1">
             {formatDuration(totalGroupStudySeconds)}
           </div>
@@ -220,34 +220,22 @@ export function DashboardView({
         </div>
 
         <div className="paper-box p-4 bg-yellow-50">
-          <span className="paper-badge bg-yellow-200 text-[10px] mb-2">Total Circle Size</span>
+          <span className="paper-badge bg-yellow-200 text-[10px] mb-2">Group Size</span>
           <div className="text-3xl font-black font-mono text-zinc-900 mt-1">
-            {members.length} Members
+            {members.length} {members.length === 1 ? 'Friend' : 'Friends'}
           </div>
           <p className="text-[11px] font-bold text-zinc-600 mt-1">
-            {isCurrentUserOwner ? '👑 You are circle admin' : 'Studying together'}
+            {isCurrentUserOwner ? '👑 You are group admin' : 'Studying together'}
           </p>
         </div>
 
         <div className="paper-box p-4 bg-white">
-          <span className="paper-badge bg-zinc-200 text-[10px] mb-2">Circle Code</span>
+          <span className="paper-badge bg-zinc-200 text-[10px] mb-2">Group Code</span>
           <div className="text-2xl font-black font-mono text-purple-700 mt-1 tracking-wider">
             {initialGroup.invite_code}
           </div>
           <p className="text-[11px] font-bold text-zinc-500 mt-1">
-            Invite anyone anytime
-          </p>
-        </div>
-
-        <div className="paper-box p-4 bg-emerald-100">
-          <span className="paper-badge bg-emerald-300 text-emerald-950 text-[10px] mb-2">
-            Circle Total Today
-          </span>
-          <div className="text-3xl font-black font-mono text-emerald-800 mt-1">
-            {formatDuration(totalGroupStudySeconds)}
-          </div>
-          <p className="text-[11px] font-bold text-emerald-900 mt-1">
-            Combined focus hours
+            Invite friends anytime
           </p>
         </div>
       </div>
