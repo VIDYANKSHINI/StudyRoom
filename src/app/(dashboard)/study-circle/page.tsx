@@ -95,11 +95,11 @@ export default async function StudyCirclePage() {
               variant="outline"
               className="text-xs font-bold border-2 border-zinc-900 text-purple-900 bg-purple-100 shadow-[2px_2px_0px_#18181B]"
             >
-              Study Circle
+              Study Group
             </Badge>
           </div>
           <p className="text-xs font-semibold text-zinc-600 mt-1">
-            Academic accountability circle • Created on {formatDate(group.created_at)}
+            Shared accountability group for friends • Created on {formatDate(group.created_at)}
           </p>
         </div>
 
@@ -230,14 +230,14 @@ export default async function StudyCirclePage() {
           )
         })}
 
-        {/* Dynamic invite slot for more circle friends */}
+        {/* Dynamic invite slot for more friends */}
         <div className="rounded-2xl border-2 border-dashed border-border p-6 flex flex-col items-center justify-center text-center text-muted-foreground bg-card/30 min-h-[300px]">
           <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center mb-3">
             <Users className="h-6 w-6 text-muted-foreground/60" />
           </div>
-          <h4 className="font-semibold text-sm text-foreground">Invite More Friends</h4>
+          <h4 className="font-semibold text-sm text-foreground">Invite Your Group of Friends</h4>
           <p className="text-xs text-muted-foreground mt-1 max-w-[200px]">
-            Anyone with this code can join your circle:
+            Anyone with this invite code can join your StudyRoom group:
           </p>
           <div className="mt-3 px-3 py-1.5 bg-muted rounded-xl border border-border">
             <strong className="text-[#7766D8] font-mono text-base tracking-widest">{group.invite_code}</strong>
