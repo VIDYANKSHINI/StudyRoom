@@ -68,7 +68,7 @@ export function StudyRoomView({
       formData.append('meet_url', meetUrlInput.trim())
       const res = await updateMeetLink(formData)
       if (res.success) {
-        toast.success('Google Meet link updated for your study circle!')
+        toast.success('Google Meet link updated for your study group!')
         setIsMeetModalOpen(false)
         router.refresh()
       } else {
@@ -99,8 +99,8 @@ export function StudyRoomView({
             </div>
             <p className="text-xs font-semibold text-zinc-600 mt-1">
               {group.meet_url
-                ? 'Join your circle on Google Meet while individual timers track your logged duration.'
-                : 'No Google Meet link configured yet. Set up your shared room link below.'}
+                ? 'Hop on Google Meet with your group of friends while individual timers track everyone\u2019s focus time.'
+                : 'No Google Meet link configured yet. Set up your shared group room link below.'}
             </p>
           </div>
         </div>
@@ -153,7 +153,7 @@ export function StudyRoomView({
         </div>
       </div>
 
-      {/* Main Grid: My Study Timer + 3 Member Statuses */}
+      {/* Main Grid: My Study Timer + Group Member Statuses */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-6">
           <div>
@@ -172,7 +172,7 @@ export function StudyRoomView({
           {/* Group Overview in Study Room */}
           <div className="pt-4">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-black text-zinc-900">Circle Live Presence</h3>
+              <h3 className="text-lg font-black text-zinc-900">Group Live Presence</h3>
               <span className="paper-badge bg-emerald-200 text-xs font-black font-mono">
                 Group Total Today: {formatDuration(totalGroupStudySeconds)}
               </span>
@@ -198,9 +198,9 @@ export function StudyRoomView({
               {/* Dynamic open slot to invite friends */}
               <div className="paper-box p-5 bg-[#F8F8F5] border-dashed border-2 border-zinc-400 flex flex-col items-center justify-center text-center text-zinc-500 min-h-[190px]">
                 <Users className="h-6 w-6 text-zinc-400 mb-2" />
-                <p className="text-xs font-black text-zinc-700">Invite Circle Friend</p>
+                <p className="text-xs font-black text-zinc-700">Invite Friends to Group</p>
                 <p className="text-[10px] font-semibold text-zinc-500 mt-1">
-                  Share invite code:
+                  Share group invite code:
                 </p>
                 <span className="paper-badge bg-yellow-300 text-zinc-900 font-mono font-black mt-1.5 text-xs">
                   {group.invite_code}
@@ -213,7 +213,7 @@ export function StudyRoomView({
         {/* Right Column: Live Activity */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-lg font-black text-zinc-900">Study Room Log</h3>
+            <h3 className="text-lg font-black text-zinc-900">StudyRoom Log</h3>
             <span className="paper-badge bg-yellow-200 text-[10px]">Realtime</span>
           </div>
           <ActivityFeed events={events} maxItems={15} />
@@ -228,8 +228,8 @@ export function StudyRoomView({
               Configure Google Meet URL
             </DialogTitle>
             <DialogDescription className="text-xs font-semibold text-zinc-600">
-              Paste the shared Google Meet link for your study circle (e.g.
-              https://meet.google.com/abc-defg-hij). All 3 friends can open it anytime.
+              Paste the shared Google Meet link for your study group (e.g.
+              https://meet.google.com/abc-defg-hij). Everyone in your group of friends can open it anytime.
             </DialogDescription>
           </DialogHeader>
 
