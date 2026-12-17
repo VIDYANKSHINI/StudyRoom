@@ -18,7 +18,7 @@ export function LeaveCircleButton({ className = '', variant = 'button' }: LeaveC
     e.stopPropagation()
 
     const confirmed = window.confirm(
-      'Are you sure you want to leave this study circle? You can always rejoin using the invite code later.'
+      'Are you sure you want to leave this study group? You can always rejoin using the invite code later.'
     )
     if (!confirmed) return
 
@@ -26,7 +26,7 @@ export function LeaveCircleButton({ className = '', variant = 'button' }: LeaveC
       setIsLeaving(true)
       const res = await leaveCircle()
       if (res?.success) {
-        toast.success('You have left the circle.')
+        toast.success('You have left the study group.')
         window.location.href = '/group'
       } else if (res?.error) {
         toast.error(res.error)
@@ -38,7 +38,7 @@ export function LeaveCircleButton({ className = '', variant = 'button' }: LeaveC
       if (err?.message?.includes('NEXT_REDIRECT')) {
         window.location.href = '/group'
       } else {
-        toast.error('Failed to leave circle. Please try again.')
+        toast.error('Failed to leave group. Please try again.')
         setIsLeaving(false)
       }
     }
@@ -53,7 +53,7 @@ export function LeaveCircleButton({ className = '', variant = 'button' }: LeaveC
         className="w-full flex items-center gap-2 text-left font-bold text-xs text-amber-700 p-2 hover:bg-amber-50 rounded-lg transition-colors cursor-pointer"
       >
         {isLeaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogOut className="h-4 w-4" />}
-        Leave Circle
+        Leave Group
       </button>
     )
   }
@@ -67,11 +67,11 @@ export function LeaveCircleButton({ className = '', variant = 'button' }: LeaveC
     >
       {isLeaving ? (
         <>
-          <Loader2 className="h-4 w-4 animate-spin" /> Leaving Circle...
+          <Loader2 className="h-4 w-4 animate-spin" /> Leaving Group...
         </>
       ) : (
         <>
-          <LogOut className="h-4 w-4" /> Leave Study Circle
+          <LogOut className="h-4 w-4" /> Leave Study Group
         </>
       )}
     </button>

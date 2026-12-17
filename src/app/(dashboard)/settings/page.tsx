@@ -55,13 +55,13 @@ export default async function SettingsPage() {
   return (
     <div className="space-y-6 max-w-3xl mx-auto">
       <div>
-        <h1 className="text-2xl font-black tracking-tight text-zinc-900">Circle Settings</h1>
+        <h1 className="text-2xl font-black tracking-tight text-zinc-900">Group Settings</h1>
         <p className="text-xs font-semibold text-zinc-600 mt-0.5">
-          Manage your study circle configuration, roster, and membership.
+          Manage your study group configuration, roster, and membership.
         </p>
       </div>
 
-      {/* Circle Info */}
+      {/* Group Info */}
       <Card className="border-2 border-zinc-900 shadow-[4px_4px_0px_#18181B] bg-white rounded-2xl">
         <CardHeader>
           <div className="flex items-center justify-between">
@@ -70,7 +70,7 @@ export default async function SettingsPage() {
               {group?.name}
             </CardTitle>
             <Badge variant="outline" className="text-xs font-bold border-2 border-zinc-900 bg-purple-100 text-purple-900 shadow-[2px_2px_0px_#18181B]">
-              {members?.length || 0} Members
+              {members?.length || 0} {members?.length === 1 ? 'Friend' : 'Friends'}
             </Badge>
           </div>
           <CardDescription className="text-xs font-semibold text-zinc-600">
@@ -81,14 +81,14 @@ export default async function SettingsPage() {
           <div className="bg-yellow-50 p-4 rounded-xl border-2 border-zinc-900 shadow-[2px_2px_0px_#18181B] flex items-center justify-between">
             <div>
               <p className="text-[11px] text-zinc-600 uppercase font-black tracking-wider">
-                Circle Invitation Code
+                Group Invitation Code
               </p>
               <p className="text-2xl font-mono font-black text-purple-600 mt-0.5">
                 {group?.invite_code}
               </p>
             </div>
             <p className="text-xs font-semibold text-zinc-600 max-w-[200px] text-right">
-              Share with friends so they can join your study circle
+              Share with your group of friends so they can join
             </p>
           </div>
 
@@ -118,14 +118,14 @@ export default async function SettingsPage() {
         </CardContent>
       </Card>
 
-      {/* Circle Membership Actions (Leave Circle) */}
+      {/* Group Membership Actions (Leave Group) */}
       <Card className="border-2 border-zinc-900 shadow-[4px_4px_0px_#18181B] bg-amber-50/50 rounded-2xl">
         <CardHeader>
           <CardTitle className="text-base font-black flex items-center gap-2 text-amber-950">
-            <Users className="h-4 w-4 text-amber-600" /> Circle Membership
+            <Users className="h-4 w-4 text-amber-600" /> Group Membership
           </CardTitle>
           <CardDescription className="text-xs font-semibold text-zinc-600">
-            Want to join another group or create a fresh one? You can leave this study circle anytime.
+            Want to join another group of friends or create a fresh one? You can leave this study group anytime.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -150,7 +150,7 @@ export default async function SettingsPage() {
               type="submit"
               className="paper-btn border-2 border-zinc-900 shadow-[2px_2px_0px_#18181B] text-rose-600 hover:text-rose-700 font-bold text-xs"
             >
-              <LogOut className="mr-2 h-4 w-4" /> Sign Out of ThreeFold
+              <LogOut className="mr-2 h-4 w-4" /> Sign Out of StudyRoom
             </Button>
           </form>
         </CardContent>
