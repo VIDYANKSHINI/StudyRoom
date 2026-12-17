@@ -73,7 +73,7 @@ export function AnalyticsView({
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Study Analytics & Progress</h1>
         <p className="text-xs text-muted-foreground mt-0.5">
-          Real database metrics for your 3-person study circle.
+          Real database metrics for your group of friends in StudyRoom.
         </p>
       </div>
 
@@ -112,14 +112,14 @@ export function AnalyticsView({
         <Card className="border-border">
           <CardHeader className="pb-2">
             <CardDescription className="text-xs font-medium flex items-center gap-1.5">
-              <TrendingUp className="h-3.5 w-3.5 text-amber-500" /> Active Members
+              <TrendingUp className="h-3.5 w-3.5 text-amber-500" /> Group Members
             </CardDescription>
             <CardTitle className="text-2xl font-bold font-mono">
-              {members.length} / 3
+              {members.length}
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-[11px] text-muted-foreground">Circle seats filled</p>
+            <p className="text-[11px] text-muted-foreground">Active friends in group</p>
           </CardContent>
         </Card>
 
