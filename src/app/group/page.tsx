@@ -77,15 +77,15 @@ export default function GroupPage() {
             🎉
           </div>
           <div>
-            <h2 className="text-2xl font-black text-zinc-900">Circle Created!</h2>
+            <h2 className="text-2xl font-black text-zinc-900">Study Group Created!</h2>
             <p className="text-xs font-bold text-zinc-500 mt-1">
-              Give this code to your friends to join your study circle.
+              Share this invite code with your group of friends to start studying together.
             </p>
           </div>
 
           <div className="p-5 rounded-2xl border-2 border-zinc-900 bg-yellow-100 shadow-[inset_2px_2px_0px_rgba(0,0,0,0.06)]">
             <span className="paper-badge bg-white text-[10px] uppercase font-black mb-1">
-              Circle Invite Code
+              Group Invite Code
             </span>
             <div className="text-4xl font-black font-mono tracking-widest text-zinc-900 mt-2">
               {createdGroup.invite_code}
@@ -123,14 +123,14 @@ export default function GroupPage() {
     <div className="min-h-screen bg-[#F8F8F5] flex items-center justify-center p-4">
       <div className="max-w-3xl w-full space-y-8">
         <div className="text-center">
-          <div className="w-12 h-12 rounded-xl bg-purple-500 border-2 border-zinc-900 shadow-[3px_3px_0px_#18181B] flex items-center justify-center text-white font-black text-xl mx-auto mb-3">
-            3
+          <div className="w-12 h-12 rounded-xl bg-purple-500 border-2 border-zinc-900 shadow-[3px_3px_0px_#18181B] flex items-center justify-center text-white font-black text-base tracking-tight mx-auto mb-3">
+            SR
           </div>
           <h1 className="text-3xl font-black text-zinc-900">
-            Set Up Your Study Circle
+            Set Up Your StudyRoom
           </h1>
           <p className="text-xs font-bold text-zinc-500 mt-1">
-            Create a circle or enter an invite code to join friends.
+            Create a study group or enter an invite code to join your group of friends.
           </p>
         </div>
 
@@ -138,13 +138,13 @@ export default function GroupPage() {
           <div className="bg-amber-50 border-2 border-zinc-900 rounded-2xl p-4 shadow-[4px_4px_0px_#18181B] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
               <span className="text-zinc-600 uppercase text-[10px] font-black tracking-wider block">
-                Current Active Circle
+                Current Active Group
               </span>
               <p className="text-sm font-black text-zinc-900 mt-0.5">
                 You are currently in <span className="text-purple-600 underline decoration-2">{currentCircle.name}</span>
               </p>
               <p className="text-xs font-semibold text-zinc-600 mt-0.5">
-                Joining another circle or creating a new one will automatically move you to it.
+                Joining another group or creating a new one will automatically move you to it.
               </p>
             </div>
             <button
@@ -164,15 +164,15 @@ export default function GroupPage() {
               <div className="w-10 h-10 rounded-xl bg-purple-100 border-2 border-zinc-900 flex items-center justify-center mb-3 shadow-[2px_2px_0px_#18181B]">
                 <Plus className="h-5 w-5 text-purple-700" />
               </div>
-              <h2 className="text-xl font-black text-zinc-900">Create a Circle</h2>
+              <h2 className="text-xl font-black text-zinc-900">Create a Study Group</h2>
               <p className="text-xs font-medium text-zinc-600 mt-1 leading-relaxed">
-                Start a fresh study circle. You&apos;ll get an invite code for your classmates.
+                Start a fresh StudyRoom group. You&apos;ll get an invite code for your group of friends.
               </p>
 
               <form onSubmit={createForm.handleSubmit(onCreateSubmit)} className="space-y-4 mt-5">
                 <div className="space-y-1.5">
                   <Label htmlFor="name" className="text-xs font-bold uppercase text-zinc-900">
-                    Circle Name
+                    Group Name
                   </Label>
                   <Input
                     id="name"
@@ -195,7 +195,7 @@ export default function GroupPage() {
                   {createForm.formState.isSubmitting ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
-                    "Create Circle"
+                    "Create Study Group"
                   )}
                 </button>
               </form>
@@ -208,9 +208,9 @@ export default function GroupPage() {
               <div className="w-10 h-10 rounded-xl bg-emerald-100 border-2 border-zinc-900 flex items-center justify-center mb-3 shadow-[2px_2px_0px_#18181B]">
                 <Users className="h-5 w-5 text-emerald-700" />
               </div>
-              <h2 className="text-xl font-black text-zinc-900">Join a Circle</h2>
+              <h2 className="text-xl font-black text-zinc-900">Join a Study Group</h2>
               <p className="text-xs font-medium text-zinc-600 mt-1 leading-relaxed">
-                Already have an invitation code from your friend? Enter it to join.
+                Already have an invitation code from a friend? Enter it below to join their group.
               </p>
 
               <form onSubmit={joinForm.handleSubmit(onJoinSubmit)} className="space-y-4 mt-5">
@@ -243,7 +243,7 @@ export default function GroupPage() {
                   {joinForm.formState.isSubmitting ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
-                    "Join Circle"
+                    "Join Study Group"
                   )}
                 </button>
               </form>
