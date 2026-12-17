@@ -30,10 +30,10 @@ export function DashboardHeader({ userFullName, userId }: DashboardHeaderProps) 
     <header className="sticky top-0 z-30 border-b-2 border-zinc-900 bg-white h-18 flex items-center px-4 sm:px-6 lg:px-8 justify-between">
       {/* Mobile logo */}
       <div className="lg:hidden flex items-center gap-2">
-        <div className="w-8 h-8 rounded-xl bg-purple-500 border-2 border-zinc-900 shadow-[2px_2px_0px_#18181B] flex items-center justify-center text-white font-black text-xs">
-          3
+        <div className="w-8 h-8 rounded-xl bg-purple-500 border-2 border-zinc-900 shadow-[2px_2px_0px_#18181B] flex items-center justify-center text-white font-black text-[11px] tracking-tight">
+          SR
         </div>
-        <span className="font-black text-lg">ThreeFold</span>
+        <span className="font-black text-lg">StudyRoom</span>
       </div>
 
       <div className="hidden sm:block">
@@ -54,7 +54,7 @@ export function DashboardHeader({ userFullName, userId }: DashboardHeaderProps) 
         <DropdownMenuContent align="end" className="w-52 paper-box p-1.5 bg-white border-2 border-zinc-900 shadow-[4px_4px_0px_#18181B]">
           <div className="px-3 py-2 border-b border-zinc-200">
             <p className="text-xs font-black text-zinc-900 truncate">{userFullName}</p>
-            <p className="text-[10px] font-bold text-purple-700">ThreeFold Member</p>
+            <p className="text-[10px] font-bold text-purple-700">StudyRoom Member</p>
           </div>
           <DropdownMenuItem
             onClick={() => { window.location.href = '/profile' }}
@@ -66,7 +66,7 @@ export function DashboardHeader({ userFullName, userId }: DashboardHeaderProps) 
             onClick={() => { window.location.href = '/settings' }}
             className="cursor-pointer font-bold text-xs p-2 rounded-lg hover:bg-yellow-100 flex items-center gap-2"
           >
-            <Settings className="h-4 w-4 text-zinc-700" /> Circle Settings
+            <Settings className="h-4 w-4 text-zinc-700" /> Group Settings
           </DropdownMenuItem>
           <DropdownMenuItem className="cursor-pointer p-0" onSelect={(e) => e.preventDefault()}>
             <LeaveCircleButton variant="dropdown" />

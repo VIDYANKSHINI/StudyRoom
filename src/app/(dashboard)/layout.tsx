@@ -42,11 +42,11 @@ export default async function DashboardLayout({ children }: { children: ReactNod
       {/* Sidebar - desktop */}
       <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 border-r-2 border-zinc-900 bg-white z-40">
         <div className="flex items-center gap-3 px-6 h-18 border-b-2 border-zinc-900">
-          <div className="w-9 h-9 rounded-xl bg-purple-500 border-2 border-zinc-900 shadow-[2px_2px_0px_#18181B] flex items-center justify-center text-white font-black text-sm flex-shrink-0">
-            3
+          <div className="w-9 h-9 rounded-xl bg-purple-500 border-2 border-zinc-900 shadow-[2px_2px_0px_#18181B] flex items-center justify-center text-white font-black text-xs tracking-tight flex-shrink-0">
+            SR
           </div>
           <div className="min-w-0">
-            <span className="font-black text-lg block leading-none">ThreeFold</span>
+            <span className="font-black text-lg block leading-none">StudyRoom</span>
             {group && (
               <span className="text-[11px] font-bold text-purple-700 truncate block mt-0.5">
                 {group.name}
