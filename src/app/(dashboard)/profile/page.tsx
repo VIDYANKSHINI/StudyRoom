@@ -6,8 +6,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { updateProfile } from '@/actions/auth'
-import { getInitials, formatDate } from '@/lib/utils'
-import { User, Mail, Globe, Calendar, Save } from 'lucide-react'
+import { getInitials } from '@/lib/utils'
+import { Mail, Save } from 'lucide-react'
 
 export const dynamic = 'force-dynamic'
 

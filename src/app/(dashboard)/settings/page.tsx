@@ -40,14 +40,18 @@ export default async function SettingsPage() {
     .select('user_id, role')
     .eq('group_id', member.group_id)
 
-  const memberUserIds = (rawMembers || []).map((m: any) => m.user_id)
+  const memberUserIds = (rawMembers || []).map((m: { user_id: string }) => m.user_id)
   const { data: profiles } = await supabase
     .from('profiles')
     .select('id, full_name, timezone')
     .in('id', memberUserIds.length > 0 ? memberUserIds : [user.id])
 
-  const profileMap = new Map((profiles || []).map((p: any) => [p.id, p]))
-  const members = (rawMembers || []).map((m: any) => ({
+  const profileMap = new Map<string, { id: string; full_name: string; timezone: string }>(
+    (profiles || []).map((p: { id: string; full_name: string; timezone: string }) => [p.id, p])
+  )
+  const members = (
+    (rawMembers as { user_id: string; role: string }[] | null) || []
+  ).map((m) => ({
     ...m,
     profiles: profileMap.get(m.user_id) || { full_name: 'Member', timezone: 'UTC' },
   }))
@@ -97,7 +101,7 @@ export default async function SettingsPage() {
               Current Members
             </h4>
             <div className="space-y-2">
-              {members?.map((m: any) => (
+              {members?.map((m) => (
                 <div
                   key={m.user_id}
                   className="flex items-center justify-between p-3 rounded-xl border-2 border-zinc-900 bg-zinc-50 shadow-[2px_2px_0px_#18181B] text-xs font-bold"
