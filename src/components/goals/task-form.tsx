@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { taskSchema, TaskFormData } from '@/lib/validations'
 import { createTask, updateTask } from '@/actions/tasks'
@@ -50,7 +50,7 @@ export function TaskFormDialog({
     handleSubmit,
     setValue,
     reset,
-    watch,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<TaskFormData>({
     resolver: zodResolver(taskSchema),
@@ -63,6 +63,8 @@ export function TaskFormDialog({
       target_date: defaultDate || getTodayDate(),
     },
   })
+
+  const priorityValue = useWatch({ control, name: 'priority' })
 
   useEffect(() => {
     if (initialTask) {
@@ -161,9 +163,9 @@ export function TaskFormDialog({
             <div className="space-y-1.5">
               <Label className="text-xs font-bold uppercase text-zinc-900">Priority</Label>
               <Select
-                value={watch('priority')}
-                onValueChange={(val: any) => {
-                  if (val) setValue('priority', val)
+                value={priorityValue}
+                onValueChange={(val) => {
+                  if (val) setValue('priority', val as 'low' | 'medium' | 'high')
                 }}
               >
                 <SelectTrigger className="border-2 border-zinc-900 rounded-xl font-bold">

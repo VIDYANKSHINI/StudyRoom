@@ -8,9 +8,8 @@ import { TaskFormDialog } from '@/components/goals/task-form'
 import { toggleTaskCompletion, deleteTask } from '@/actions/tasks'
 import { useGroupRealtime } from '@/hooks/use-realtime'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Plus, CheckSquare, ListTodo, Calendar, Filter } from 'lucide-react'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Plus, ListTodo, Calendar, Filter } from 'lucide-react'
 import { toast } from 'sonner'
 
 interface MemberInfo {
@@ -135,7 +134,7 @@ export function GoalsView({
           {/* Status Tabs */}
           <Tabs
             value={activeTab}
-            onValueChange={(val: any) => setActiveTab(val)}
+            onValueChange={(val) => setActiveTab(val as 'all' | 'pending' | 'completed')}
             className="w-full sm:w-auto"
           >
             <TabsList className="grid grid-cols-3 w-full sm:w-[280px]">
