@@ -1,5 +1,6 @@
 'use client'
 
+import { useRouter } from "next/navigation";
 import { logout } from "@/actions/auth";
 import {
   DropdownMenu,
@@ -18,7 +19,8 @@ interface DashboardHeaderProps {
   userId: string;
 }
 
-export function DashboardHeader({ userFullName, userId }: DashboardHeaderProps) {
+export function DashboardHeader({ userFullName }: DashboardHeaderProps) {
+  const router = useRouter();
   const today = new Date();
   const dateStr = formatDate(today.toISOString(), "EEEE, MMMM d, yyyy");
 
@@ -57,13 +59,13 @@ export function DashboardHeader({ userFullName, userId }: DashboardHeaderProps) 
             <p className="text-[10px] font-bold text-purple-700">StudyRoom Member</p>
           </div>
           <DropdownMenuItem
-            onClick={() => { window.location.href = '/profile' }}
+            onClick={() => router.push('/profile')}
             className="cursor-pointer font-bold text-xs p-2 rounded-lg hover:bg-yellow-100 flex items-center gap-2"
           >
             <User className="h-4 w-4 text-zinc-700" /> Profile
           </DropdownMenuItem>
           <DropdownMenuItem
-            onClick={() => { window.location.href = '/settings' }}
+            onClick={() => router.push('/settings')}
             className="cursor-pointer font-bold text-xs p-2 rounded-lg hover:bg-yellow-100 flex items-center gap-2"
           >
             <Settings className="h-4 w-4 text-zinc-700" /> Group Settings

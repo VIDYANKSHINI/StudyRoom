@@ -53,8 +53,9 @@ export default function GroupPage() {
     const result = await joinGroup(formData);
 
     if (result.success) {
-      toast.success("Joined the study circle!");
-      window.location.href = "/dashboard";
+      toast.success("Joined the study group!");
+      router.push("/dashboard");
+      router.refresh();
     } else {
       toast.error(result.error || "Failed to join group.");
     }
@@ -108,7 +109,10 @@ export default function GroupPage() {
               )}
             </button>
             <button
-              onClick={() => { window.location.href = "/dashboard"; }}
+              onClick={() => {
+                router.push("/dashboard");
+                router.refresh();
+              }}
               className="paper-btn w-full h-12 bg-purple-500 text-white hover:bg-purple-600 text-sm font-black flex items-center justify-center gap-2 cursor-pointer"
             >
               Enter Dashboard <ArrowRight className="h-4 w-4" />
@@ -149,7 +153,10 @@ export default function GroupPage() {
             </div>
             <button
               type="button"
-              onClick={() => { window.location.href = "/dashboard"; }}
+              onClick={() => {
+                router.push("/dashboard");
+                router.refresh();
+              }}
               className="paper-btn px-4 py-2 bg-purple-500 hover:bg-purple-600 text-white text-xs font-black rounded-xl whitespace-nowrap shadow-[2px_2px_0px_#18181B] cursor-pointer"
             >
               Back to Dashboard →
