@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 import { Task } from '@/types/database.types'
-import { Checkbox } from '@/components/ui/checkbox'
 import { formatRelativeTime } from '@/lib/utils'
 import { Clock, Trash2, Edit2, Loader2, Check } from 'lucide-react'
 

@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Task, StudySession, StudyEventWithProfile } from '@/types/database.types'
 import { formatDuration, formatDate, formatDateTime, getInitials, getPriorityColor } from '@/lib/utils'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import {
@@ -42,7 +42,6 @@ export function HistoryView({
   members,
   daySessions,
   dayTasks,
-  dayEvents,
   monthActivityMap,
   initialYear,
   initialMonth,

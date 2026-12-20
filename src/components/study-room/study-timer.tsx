@@ -19,7 +19,7 @@ export function StudyTimer({
   todayTotalSeconds = 0,
   onSessionStateChange,
 }: StudyTimerProps) {
-  const { status, elapsedSeconds, activeSession, syncSession, handleSessionUpdate } =
+  const { status, elapsedSeconds, syncSession, handleSessionUpdate } =
     useStudyTimer(initialSession)
   const [loadingAction, setLoadingAction] = useState<string | null>(null)
 

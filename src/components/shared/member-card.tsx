@@ -1,6 +1,4 @@
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
 import { RemoveMemberButton } from "@/components/shared/remove-member-button";
 import { getInitials, formatDuration, formatRelativeTime } from "@/lib/utils";
 import { Clock, CheckSquare } from "lucide-react";
