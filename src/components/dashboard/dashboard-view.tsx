@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useTransition } from 'react'
+import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Task, Group, StudyEventWithProfile } from '@/types/database.types'
@@ -11,7 +11,7 @@ import { TaskFormDialog } from '@/components/goals/task-form'
 import { toggleTaskCompletion, deleteTask } from '@/actions/tasks'
 import { useGroupRealtime } from '@/hooks/use-realtime'
 import { formatDuration } from '@/lib/utils'
-import { Plus, Video, Users, Sparkles, Clock, CheckCircle2 } from 'lucide-react'
+import { Plus, Video, Users } from 'lucide-react'
 import { toast } from 'sonner'
 
 export interface MemberData {
@@ -49,18 +49,25 @@ export function DashboardView({
   todayDate,
 }: DashboardViewProps) {
   const router = useRouter()
-  const [isPending, startTransition] = useTransition()
-  const [tasks, setTasks] = useState(initialTasks)
-  const [members, setMembers] = useState(initialMembers)
-  const [events, setEvents] = useState(initialEvents)
+  const [, startTransition] = useTransition()
+  const [optimisticCompleted, setOptimisticCompleted] = useState<Record<string, boolean>>({})
+  const [deletedIds, setDeletedIds] = useState<string[]>([])
   const [isTaskDialogOpen, setIsTaskDialogOpen] = useState(false)
   const [editingTask, setEditingTask] = useState<Task | null>(null)
 
-  useEffect(() => {
-    setTasks(initialTasks)
-    setMembers(initialMembers)
-    setEvents(initialEvents)
-  }, [initialTasks, initialMembers, initialEvents])
+  const members = initialMembers
+  const events = initialEvents
+  const tasks = initialTasks
+    .filter((t) => !deletedIds.includes(t.id))
+    .map((t) =>
+      t.id in optimisticCompleted
+        ? {
+            ...t,
+            is_completed: optimisticCompleted[t.id],
+            completed_at: optimisticCompleted[t.id] ? new Date().toISOString() : null,
+          }
+        : t
+    )
 
   useGroupRealtime(initialGroup.id, {
     onTaskChange: () => startTransition(() => router.refresh()),
@@ -70,24 +77,26 @@ export function DashboardView({
   })
 
   const handleToggleTask = async (taskId: string, currentCompleted: boolean) => {
-    setTasks((prev) =>
-      prev.map((t) =>
-        t.id === taskId
-          ? {
-              ...t,
-              is_completed: !currentCompleted,
-              completed_at: !currentCompleted ? new Date().toISOString() : null,
-            }
-          : t
-      )
-    )
+    setOptimisticCompleted((prev) => ({ ...prev, [taskId]: !currentCompleted }))
 
     const res = await toggleTaskCompletion(taskId, !currentCompleted)
     if (res.success) {
       toast.success(!currentCompleted ? 'Task marked complete! 🎯' : 'Task marked pending')
-      startTransition(() => router.refresh())
+      startTransition(() => {
+        setOptimisticCompleted((prev) => {
+          const next = { ...prev }
+          delete next[taskId]
+          return next
+        })
+        router.refresh()
+      })
     } else {
       toast.error(res.error || 'Failed to update task')
+      setOptimisticCompleted((prev) => {
+        const next = { ...prev }
+        delete next[taskId]
+        return next
+      })
       startTransition(() => router.refresh())
     }
   }
@@ -96,7 +105,7 @@ export function DashboardView({
     const res = await deleteTask(taskId)
     if (res.success) {
       toast.success('Task removed')
-      setTasks((prev) => prev.filter((t) => t.id !== taskId))
+      setDeletedIds((prev) => [...prev, taskId])
       startTransition(() => router.refresh())
     } else {
       toast.error(res.error || 'Failed to delete task')
