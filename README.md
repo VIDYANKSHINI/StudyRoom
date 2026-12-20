@@ -206,3 +206,44 @@ studyroom/
     ├── setup_complete.sql                        # Full consolidated SQL schema, RLS, RPCs & Realtime setup
     └── migrations/                               # Incremental SQL migrations (001 through 007)
 ```
+
+---
+
+## Roadmap
+
+- [x] Supabase Auth (signup, login, password reset, SSR proxy session protection)
+- [x] Flexible friend groups with invite codes, seamless group switching, leave group, and admin member removal
+- [x] Database-timestamped study session timer (`Start`, `Pause`, `Resume`, `End`)
+- [x] Daily academic goals with priorities, date filtering, and member filtering
+- [x] Shared Google Meet link integration and live group activity feed
+- [x] Monthly study history calendar and Recharts group analytics
+- [ ] Production Docker containerization (`Dockerfile`, `docker-compose.yml`, `/api/health`) per [`guide.md`](./guide.md)
+- [ ] Automated GitHub Actions CI/CD workflow for lint, typecheck, and container publishing
+- [ ] Automated unit and end-to-end test suite (Vitest / Playwright)
+- [ ] Daily study streak badges and exportable weekly PDF/CSV summaries
+
+---
+
+## Contributing
+
+Contributions are welcome! Please follow the standard fork-and-pull-request workflow:
+
+1. **Fork** the repository on GitHub.
+2. **Create** a feature branch (`git checkout -b feat/your-feature-name`).
+3. **Verify** your changes pass `npx tsc --noEmit` and `npm run lint`.
+4. **Commit** with clear, concise messages (`git commit -m "feat: add your feature"`).
+5. **Push** to your fork (`git push origin feat/your-feature-name`) and open a **Pull Request**.
+
+---
+
+## License
+
+This project is licensed under the **MIT License** — see the `LICENSE` file (or add one to your repository) for details.
+
+---
+
+## Contact & Author
+
+- **Author:** `[Your Name]`
+- **GitHub:** [@VIDYANKSHINI](https://github.com/VIDYANKSHINI)
+- **Email:** `[your-email@example.com]`
