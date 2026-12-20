@@ -1,14 +1,8 @@
 'use client'
 
-import { useState } from 'react'
 import {
   BarChart,
   Bar,
-  LineChart,
-  Line,
-  PieChart,
-  Pie,
-  Cell,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -17,7 +11,6 @@ import {
   ResponsiveContainer,
 } from 'recharts'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { formatDuration } from '@/lib/utils'
 import { BarChart3, TrendingUp, CheckCircle, Clock } from 'lucide-react'
 
@@ -42,16 +35,12 @@ interface AnalyticsViewProps {
   completedTasks: number
 }
 
-const COLORS = ['#7766D8', '#299D75', '#A99BFA', '#F59E0B']
-
 export function AnalyticsView({
   members,
-  dailyTrends,
   totalStudySeconds,
   totalTasks,
   completedTasks,
 }: AnalyticsViewProps) {
-  const [range, setRange] = useState<'7' | '30'>('7')
 
   const taskCompletionData = members.map((m) => ({
     name: m.full_name.split(' ')[0],
@@ -160,7 +149,7 @@ export function AnalyticsView({
                   <XAxis dataKey="name" textAnchor="middle" tick={{ fontSize: 12 }} />
                   <YAxis tick={{ fontSize: 12 }} />
                   <Tooltip
-                    formatter={(val: any) => [`${val} hours`, 'Study Duration']}
+                    formatter={(val) => [`${val ?? 0} hours`, 'Study Duration']}
                     contentStyle={{ borderRadius: 10, fontSize: 12 }}
                   />
                   <Bar dataKey="hours" fill="#7766D8" radius={[6, 6, 0, 0]} />
