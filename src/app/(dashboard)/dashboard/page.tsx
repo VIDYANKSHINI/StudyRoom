@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { DashboardView, MemberData } from '@/components/dashboard/dashboard-view'
 import { getTodayDate } from '@/lib/utils'
+import type { Profile, StudyEventWithProfile, StudySession, Task } from '@/types/database.types'
 
 export const dynamic = 'force-dynamic'
 
@@ -46,13 +47,15 @@ export default async function DashboardPage() {
     .select('id, user_id, role, joined_at')
     .eq('group_id', groupId)
 
-  const memberUserIds = (rawMembers || []).map((m: any) => m.user_id)
+  const memberUserIds = (rawMembers || []).map((m: { user_id: string }) => m.user_id)
   const { data: profiles } = await supabase
     .from('profiles')
     .select('id, full_name, avatar_url, timezone')
     .in('id', memberUserIds.length > 0 ? memberUserIds : [user.id])
 
-  const profileMap = new Map((profiles || []).map((p: any) => [p.id, p]))
+  const profileMap = new Map<string, Pick<Profile, 'id' | 'full_name' | 'avatar_url' | 'timezone'>>(
+    (profiles || []).map((p: Pick<Profile, 'id' | 'full_name' | 'avatar_url' | 'timezone'>) => [p.id, p])
+  )
 
   // 2. Fetch today's study sessions for this group
   const { data: sessions } = await supabase
@@ -69,7 +72,9 @@ export default async function DashboardPage() {
     .or(`target_date.eq.${today},target_date.is.null`)
     .order('created_at', { ascending: true })
 
-  const tasks = (rawTasks || []).map((t: any) => ({
+  const tasks: (Task & { profiles: { full_name: string; avatar_url: string | null } })[] = (
+    (rawTasks as Task[] | null) || []
+  ).map((t) => ({
     ...t,
     profiles: {
       full_name: profileMap.get(t.user_id)?.full_name || 'Member',
@@ -85,7 +90,7 @@ export default async function DashboardPage() {
     .order('created_at', { ascending: false })
     .limit(20)
 
-  const events = (rawEvents || []).map((e: any) => ({
+  const events: StudyEventWithProfile[] = (rawEvents || []).map((e: StudyEventWithProfile) => ({
     ...e,
     profiles: profileMap.get(e.user_id) || {
       id: e.user_id,
@@ -94,10 +99,16 @@ export default async function DashboardPage() {
     },
   }))
 
+  const nowMs = Date.now()
+
   // Process members with calculated study times and statuses
-  const members: MemberData[] = (rawMembers || []).map((m: any) => {
-    const userSessions = (sessions || []).filter((s) => s.user_id === m.user_id)
-    const userTasks = (rawTasks || []).filter((t) => t.user_id === m.user_id)
+  const members: MemberData[] = (
+    (rawMembers as { id: string; user_id: string; role: string }[] | null) || []
+  ).map((m) => {
+    const userSessions = ((sessions as StudySession[] | null) || []).filter(
+      (s) => s.user_id === m.user_id
+    )
+    const userTasks = ((rawTasks as Task[] | null) || []).filter((t) => t.user_id === m.user_id)
     const activeSession = userSessions.find((s) => s.status === 'active')
     const completedTasksCount = userTasks.filter((t) => t.is_completed).length
 
@@ -105,9 +116,7 @@ export default async function DashboardPage() {
     let totalSeconds = 0
     userSessions.forEach((s) => {
       if (s.status === 'active' && s.started_at) {
-        const elapsed = Math.floor(
-          (Date.now() - new Date(s.started_at).getTime()) / 1000
-        )
+        const elapsed = Math.floor((nowMs - new Date(s.started_at).getTime()) / 1000)
         totalSeconds += Math.max(0, elapsed)
       } else {
         totalSeconds += s.duration_seconds || 0
@@ -157,8 +166,8 @@ export default async function DashboardPage() {
     <DashboardView
       initialGroup={group}
       initialMembers={members}
-      initialTasks={tasks as any}
-      initialEvents={events as any}
+      initialTasks={tasks}
+      initialEvents={events}
       currentUserId={user.id}
       todayDate={today}
     />
