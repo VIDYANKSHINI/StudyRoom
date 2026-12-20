@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, useCallback } from 'react'
+import { useEffect, useMemo, useRef, useState, useCallback } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { getElapsedSeconds } from '@/lib/utils'
 import type { StudySession } from '@/types/database.types'
@@ -14,7 +14,7 @@ export function useStudyTimer(initialSession: StudySession | null) {
   const [elapsedSeconds, setElapsedSeconds] = useState(0)
   const [activeSession, setActiveSession] = useState<StudySession | null>(initialSession)
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
-  const supabase = createClient()
+  const supabase = useMemo(() => createClient(), [])
 
   // Calculate elapsed from server timestamp
   const updateElapsed = useCallback(() => {
@@ -24,8 +24,10 @@ export function useStudyTimer(initialSession: StudySession | null) {
   }, [activeSession])
 
   useEffect(() => {
+    let initialTick: ReturnType<typeof setTimeout> | null = null
+
     if (status === 'active') {
-      updateElapsed()
+      initialTick = setTimeout(updateElapsed, 0)
       intervalRef.current = setInterval(updateElapsed, 1000)
     } else {
       if (intervalRef.current) {
@@ -35,6 +37,7 @@ export function useStudyTimer(initialSession: StudySession | null) {
     }
 
     return () => {
+      if (initialTick) clearTimeout(initialTick)
       if (intervalRef.current) {
         clearInterval(intervalRef.current)
       }
@@ -82,7 +85,10 @@ export function useStudyTimer(initialSession: StudySession | null) {
   }, [supabase])
 
   useEffect(() => {
-    syncSession()
+    const timer = setTimeout(() => {
+      void syncSession()
+    }, 0)
+    return () => clearTimeout(timer)
   }, [syncSession])
 
   const handleSessionUpdate = useCallback((newSession: StudySession | null, newStatus: TimerStatus) => {

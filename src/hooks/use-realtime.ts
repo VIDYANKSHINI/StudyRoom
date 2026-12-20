@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useCallback } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 
 type RealtimeCallback = (payload: Record<string, unknown>) => void
@@ -14,78 +14,89 @@ export function useGroupRealtime(
     onGroupChange?: RealtimeCallback
   }
 ) {
-  const supabase = createClient()
+  const supabase = useMemo(() => createClient(), [])
   const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null)
-
-  const subscribe = useCallback(() => {
-    if (!groupId) return
-
-    // Clean up existing subscription
-    if (channelRef.current) {
-      supabase.removeChannel(channelRef.current)
-    }
-
-    const channel = supabase
-      .channel(`group-${groupId}`)
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'tasks',
-          filter: `group_id=eq.${groupId}`,
-        },
-        (payload) => callbacks.onTaskChange?.(payload as Record<string, unknown>)
-      )
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'study_sessions',
-          filter: `group_id=eq.${groupId}`,
-        },
-        (payload) => callbacks.onSessionChange?.(payload as Record<string, unknown>)
-      )
-      .on(
-        'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'study_events',
-          filter: `group_id=eq.${groupId}`,
-        },
-        (payload) => callbacks.onEventChange?.(payload as Record<string, unknown>)
-      )
-      .on(
-        'postgres_changes',
-        {
-          event: 'UPDATE',
-          schema: 'public',
-          table: 'groups',
-          filter: `id=eq.${groupId}`,
-        },
-        (payload) => callbacks.onGroupChange?.(payload as Record<string, unknown>)
-      )
-      .subscribe((status) => {
-        if (status === 'CHANNEL_ERROR') {
-          console.error('Realtime channel error, reconnecting...')
-          setTimeout(subscribe, 3000)
-        }
-      })
-
-    channelRef.current = channel
-  }, [groupId, supabase, callbacks])
+  const callbacksRef = useRef(callbacks)
 
   useEffect(() => {
-    subscribe()
+    callbacksRef.current = callbacks
+  }, [callbacks])
+
+  useEffect(() => {
+    if (!groupId) return
+
+    let retryTimer: ReturnType<typeof setTimeout> | null = null
+    let isDisposed = false
+
+    const connect = () => {
+      if (isDisposed) return
+
+      if (channelRef.current) {
+        supabase.removeChannel(channelRef.current)
+      }
+
+      const channel = supabase
+        .channel(`group-${groupId}`)
+        .on(
+          'postgres_changes',
+          {
+            event: '*',
+            schema: 'public',
+            table: 'tasks',
+            filter: `group_id=eq.${groupId}`,
+          },
+          (payload) => callbacksRef.current.onTaskChange?.(payload as Record<string, unknown>)
+        )
+        .on(
+          'postgres_changes',
+          {
+            event: '*',
+            schema: 'public',
+            table: 'study_sessions',
+            filter: `group_id=eq.${groupId}`,
+          },
+          (payload) => callbacksRef.current.onSessionChange?.(payload as Record<string, unknown>)
+        )
+        .on(
+          'postgres_changes',
+          {
+            event: 'INSERT',
+            schema: 'public',
+            table: 'study_events',
+            filter: `group_id=eq.${groupId}`,
+          },
+          (payload) => callbacksRef.current.onEventChange?.(payload as Record<string, unknown>)
+        )
+        .on(
+          'postgres_changes',
+          {
+            event: 'UPDATE',
+            schema: 'public',
+            table: 'groups',
+            filter: `id=eq.${groupId}`,
+          },
+          (payload) => callbacksRef.current.onGroupChange?.(payload as Record<string, unknown>)
+        )
+        .subscribe((status) => {
+          if (status === 'CHANNEL_ERROR' && !isDisposed) {
+            console.error('Realtime channel error, reconnecting...')
+            retryTimer = setTimeout(connect, 3000)
+          }
+        })
+
+      channelRef.current = channel
+    }
+
+    connect()
 
     return () => {
+      isDisposed = true
+      if (retryTimer) clearTimeout(retryTimer)
       if (channelRef.current) {
         supabase.removeChannel(channelRef.current)
       }
     }
-  }, [subscribe])
+  }, [groupId, supabase])
 }
 
 export function useMemberStatus(groupId: string | null, onUpdate: () => void) {
