@@ -1,16 +1,11 @@
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
 import {
   BookOpen,
-  Users,
   Timer,
   TrendingUp,
   ArrowRight,
-  CheckCircle2,
   Sparkles,
   Zap,
-  Target,
-  ShieldCheck,
   Video,
 } from "lucide-react";
 
