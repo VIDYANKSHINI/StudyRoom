@@ -120,3 +120,89 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+---
+
+## Usage & Commands
+
+### Available Scripts
+
+| Command | Description |
+| :--- | :--- |
+| `npm run dev` | Starts the Next.js Turbopack development server on `http://localhost:3000` |
+| `npm run build` | Compiles the optimized production build via `next build` |
+| `npm run start` | Runs the production Next.js server on port `3000` (requires `npm run build` first) |
+| `npm run lint` | Runs ESLint across the repository (`eslint`) |
+| `npx tsc --noEmit` | Runs strict TypeScript type-checking without emitting files |
+
+### Typical Application Workflow
+
+1. Sign up at `/signup` or log in at `/login` (email/password or password reset via `/forgot-password`).
+2. Create a new study group or join/switch to a friend's group using an 8-character invite code at `/group`.
+3. Add daily targets with subject tags and priority levels on `/goals` or directly from `/dashboard`.
+4. Open `/study-room` to start, pause, resume, or end database-backed focus sessions and attach a shared Google Meet link.
+5. Inspect past study days on `/history`, view group charts on `/analytics`, manage roster/membership on `/study-circle` or `/settings`, and update your profile at `/profile`.
+
+---
+
+## Project Folder Structure
+
+```text
+studyroom/
+├── .env.example                                  # Environment variable template
+├── components.json                               # shadcn/ui configuration (base-nova)
+├── eslint.config.mjs                             # ESLint 9 flat config (Next.js + TS)
+├── guide.md                                      # Docker & CI/CD DevOps implementation guide
+├── next.config.ts                                # Next.js config (Turbopack, image domains, Server Actions)
+├── package.json                                  # Dependencies and npm scripts
+├── postcss.config.mjs                            # Tailwind CSS v4 PostCSS plugin config
+├── tsconfig.json                                 # Strict TypeScript compiler config
+├── public/                                       # Static SVG assets
+├── src/
+│   ├── proxy.ts                                  # Next.js 16 proxy middleware for auth/session refresh
+│   ├── actions/                                  # Next.js Server Actions
+│   │   ├── analytics.ts                          # Study trends, task analytics, calendar & history queries
+│   │   ├── auth.ts                               # Signup, login, logout, password reset, profile updates
+│   │   ├── groups.ts                             # Create, join/switch, leave, and remove group members
+│   │   ├── meet.ts                               # Fetch and update group Google Meet URL
+│   │   ├── sessions.ts                           # Start, pause, resume, end, and query study sessions
+│   │   └── tasks.ts                              # Daily goals and task CRUD + completion toggles
+│   ├── app/
+│   │   ├── globals.css                           # Tailwind v4 styles and Paperfolio utilities
+│   │   ├── layout.tsx                            # Root layout, Geist fonts, metadata, Sonner toaster
+│   │   ├── page.tsx                              # Public landing page
+│   │   ├── auth/callback/route.ts                # Supabase OAuth/email code exchange callback
+│   │   ├── group/page.tsx                        # Group creation, invite join, and switching flow
+│   │   ├── (auth)/                               # Auth pages (login, signup, forgot/reset password)
+│   │   └── (dashboard)/                          # Protected workspace routes
+│   │       ├── layout.tsx                        # Sidebar + header shell with membership guard
+│   │       ├── dashboard/page.tsx                # Group overview, member presence, goals & live feed
+│   │       ├── goals/page.tsx                    # Date-filtered daily goals board
+│   │       ├── study-room/page.tsx               # Focus timer, Google Meet room, and activity log
+│   │       ├── study-circle/page.tsx             # Member roster cards, invite code, leave & kick actions
+│   │       ├── history/page.tsx                  # Monthly study calendar and daily breakdown
+│   │       ├── analytics/page.tsx                # Study hours & task completion charts
+│   │       ├── profile/page.tsx                  # Personal name and timezone settings
+│   │       └── settings/page.tsx                 # Group info, invite code, leave group & sign out
+│   ├── components/
+│   │   ├── analytics/analytics-view.tsx          # Recharts bar charts & member breakdown table
+│   │   ├── dashboard/dashboard-view.tsx          # Interactive group dashboard client view
+│   │   ├── goals/                                # GoalsView and TaskFormDialog
+│   │   ├── history/history-view.tsx              # Interactive calendar and day log inspector
+│   │   ├── shared/                               # ActivityFeed, Header, SidebarNav, MemberCard, TaskItem, Leave/Remove buttons
+│   │   ├── study-room/                           # StudyRoomView and StudyTimer
+│   │   └── ui/                                   # Reusable shadcn/ui primitives
+│   ├── hooks/
+│   │   ├── use-auth.ts                           # Client auth session & profile listener
+│   │   ├── use-realtime.ts                       # Supabase Realtime channel subscriptions
+│   │   └── use-study-timer.ts                    # Server-synced focus timer state hook
+│   ├── lib/
+│   │   ├── supabase/                             # Browser, server, and middleware Supabase clients
+│   │   ├── validations/index.ts                  # Zod schemas for auth, groups, tasks, Meet URL, profile
+│   │   └── utils.ts                              # Duration, date, initials, invite code, and status helpers
+│   └── types/
+│       └── database.types.ts                     # Supabase schema and helper TypeScript types
+└── supabase/
+    ├── setup_complete.sql                        # Full consolidated SQL schema, RLS, RPCs & Realtime setup
+    └── migrations/                               # Incremental SQL migrations (001 through 007)
+```
