@@ -32,13 +32,15 @@ export default async function AnalyticsPage() {
     .select('user_id')
     .eq('group_id', groupId)
 
-  const memberUserIds = (rawMembers || []).map((m: any) => m.user_id)
+  const memberUserIds = (rawMembers || []).map((m: { user_id: string }) => m.user_id)
   const { data: profiles } = await supabase
     .from('profiles')
     .select('id, full_name')
     .in('id', memberUserIds.length > 0 ? memberUserIds : [user.id])
 
-  const profileMap = new Map((profiles || []).map((p: any) => [p.id, p]))
+  const profileMap = new Map<string, { id: string; full_name: string }>(
+    (profiles || []).map((p: { id: string; full_name: string }) => [p.id, p])
+  )
 
   // Fetch all sessions for group
   const { data: sessions } = await supabase
@@ -53,15 +55,13 @@ export default async function AnalyticsPage() {
     .eq('group_id', groupId)
 
   // Process data per member
-  let totalStudySeconds = 0
   const totalTasksCount = tasks?.length || 0
   const completedTasksCount = tasks?.filter((t) => t.is_completed).length || 0
 
-  const members = (rawMembers || []).map((m: any) => {
+  const members = (rawMembers || []).map((m: { user_id: string }) => {
     const userSessions = (sessions || []).filter((s) => s.user_id === m.user_id)
     const userTasks = (tasks || []).filter((t) => t.user_id === m.user_id)
     const uStudy = userSessions.reduce((acc, s) => acc + (s.duration_seconds || 0), 0)
-    totalStudySeconds += uStudy
     const profile = profileMap.get(m.user_id)
 
     return {
@@ -72,6 +72,8 @@ export default async function AnalyticsPage() {
       completed_tasks: userTasks.filter((t) => t.is_completed).length,
     }
   })
+
+  const totalStudySeconds = members.reduce((acc, m) => acc + m.total_study_seconds, 0)
 
   return (
     <AnalyticsView
