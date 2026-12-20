@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { DashboardView, MemberData } from '@/components/dashboard/dashboard-view'
-import { getTodayDate } from '@/lib/utils'
+import { getElapsedSeconds, getTodayDate } from '@/lib/utils'
 import type { Profile, StudyEventWithProfile, StudySession, Task } from '@/types/database.types'
 
 export const dynamic = 'force-dynamic'
@@ -50,11 +50,11 @@ export default async function DashboardPage() {
   const memberUserIds = (rawMembers || []).map((m: { user_id: string }) => m.user_id)
   const { data: profiles } = await supabase
     .from('profiles')
-    .select('id, full_name, avatar_url, timezone')
+    .select('*')
     .in('id', memberUserIds.length > 0 ? memberUserIds : [user.id])
 
-  const profileMap = new Map<string, Pick<Profile, 'id' | 'full_name' | 'avatar_url' | 'timezone'>>(
-    (profiles || []).map((p: Pick<Profile, 'id' | 'full_name' | 'avatar_url' | 'timezone'>) => [p.id, p])
+  const profileMap = new Map<string, Profile>(
+    ((profiles as Profile[] | null) || []).map((p) => [p.id, p])
   )
 
   // 2. Fetch today's study sessions for this group
@@ -96,10 +96,11 @@ export default async function DashboardPage() {
       id: e.user_id,
       full_name: 'Member',
       avatar_url: null,
+      timezone: 'Asia/Kolkata',
+      created_at: '',
+      updated_at: '',
     },
   }))
-
-  const nowMs = Date.now()
 
   // Process members with calculated study times and statuses
   const members: MemberData[] = (
@@ -116,8 +117,7 @@ export default async function DashboardPage() {
     let totalSeconds = 0
     userSessions.forEach((s) => {
       if (s.status === 'active' && s.started_at) {
-        const elapsed = Math.floor((nowMs - new Date(s.started_at).getTime()) / 1000)
-        totalSeconds += Math.max(0, elapsed)
+        totalSeconds += Math.max(0, getElapsedSeconds(s.started_at))
       } else {
         totalSeconds += s.duration_seconds || 0
       }

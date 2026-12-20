@@ -53,11 +53,11 @@ export default async function HistoryPage({ searchParams }: HistoryPageProps) {
   const memberUserIds = (rawMembers || []).map((m: { user_id: string }) => m.user_id)
   const { data: profiles } = await supabase
     .from('profiles')
-    .select('id, full_name, avatar_url')
+    .select('*')
     .in('id', memberUserIds.length > 0 ? memberUserIds : [user.id])
 
-  const profileMap = new Map<string, Pick<Profile, 'id' | 'full_name' | 'avatar_url'>>(
-    (profiles || []).map((p: Pick<Profile, 'id' | 'full_name' | 'avatar_url'>) => [p.id, p])
+  const profileMap = new Map<string, Profile>(
+    ((profiles as Profile[] | null) || []).map((p) => [p.id, p])
   )
 
   // 2. Fetch today & yesterday sessions to calculate overview cards
@@ -146,7 +146,14 @@ export default async function HistoryPage({ searchParams }: HistoryPageProps) {
   const dayEvents: StudyEventWithProfile[] = (dateEventsRes.data || []).map(
     (e: StudyEventWithProfile) => ({
       ...e,
-      profiles: profileMap.get(e.user_id) || { id: e.user_id, full_name: 'Member', avatar_url: null },
+      profiles: profileMap.get(e.user_id) || {
+        id: e.user_id,
+        full_name: 'Member',
+        avatar_url: null,
+        timezone: 'Asia/Kolkata',
+        created_at: '',
+        updated_at: '',
+      },
     })
   )
 

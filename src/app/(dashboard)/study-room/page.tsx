@@ -2,7 +2,8 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { StudyRoomView } from '@/components/study-room/study-room-view'
 import { MemberData } from '@/components/dashboard/dashboard-view'
-import { getTodayDate } from '@/lib/utils'
+import { getElapsedSeconds, getTodayDate } from '@/lib/utils'
+import type { Profile, StudyEventWithProfile, StudySession, Task } from '@/types/database.types'
 
 export const dynamic = 'force-dynamic'
 
@@ -46,13 +47,15 @@ export default async function StudyRoomPage() {
     .select('id, user_id, role, joined_at')
     .eq('group_id', groupId)
 
-  const memberUserIds = (rawMembers || []).map((m: any) => m.user_id)
+  const memberUserIds = (rawMembers || []).map((m: { user_id: string }) => m.user_id)
   const { data: profiles } = await supabase
     .from('profiles')
-    .select('id, full_name, avatar_url, timezone')
+    .select('*')
     .in('id', memberUserIds.length > 0 ? memberUserIds : [user.id])
 
-  const profileMap = new Map((profiles || []).map((p: any) => [p.id, p]))
+  const profileMap = new Map<string, Profile>(
+    ((profiles as Profile[] | null) || []).map((p) => [p.id, p])
+  )
 
   // 2. Fetch active session for current user
   const { data: activeSession } = await supabase
@@ -84,38 +87,37 @@ export default async function StudyRoomPage() {
     .order('created_at', { ascending: false })
     .limit(25)
 
-  const events = (rawEvents || []).map((e: any) => ({
+  const events: StudyEventWithProfile[] = (rawEvents || []).map((e: StudyEventWithProfile) => ({
     ...e,
     profiles: profileMap.get(e.user_id) || {
       id: e.user_id,
       full_name: 'Member',
       avatar_url: null,
+      timezone: 'Asia/Kolkata',
+      created_at: '',
+      updated_at: '',
     },
   }))
 
   // Calculate member stats
-  let myTodaySeconds = 0
-  const members: MemberData[] = (rawMembers || []).map((m: any) => {
-    const userSessions = (sessions || []).filter((s) => s.user_id === m.user_id)
-    const userTasks = (tasks || []).filter((t) => t.user_id === m.user_id)
+  const members: MemberData[] = (
+    (rawMembers as { id: string; user_id: string; role: string }[] | null) || []
+  ).map((m) => {
+    const userSessions = ((sessions as StudySession[] | null) || []).filter(
+      (s) => s.user_id === m.user_id
+    )
+    const userTasks = ((tasks as Task[] | null) || []).filter((t) => t.user_id === m.user_id)
     const active = userSessions.find((s) => s.status === 'active')
     const completedTasksCount = userTasks.filter((t) => t.is_completed).length
 
     let totalSeconds = 0
     userSessions.forEach((s) => {
       if (s.status === 'active' && s.started_at) {
-        const elapsed = Math.floor(
-          (Date.now() - new Date(s.started_at).getTime()) / 1000
-        )
-        totalSeconds += Math.max(0, elapsed)
+        totalSeconds += Math.max(0, getElapsedSeconds(s.started_at))
       } else {
         totalSeconds += s.duration_seconds || 0
       }
     })
-
-    if (m.user_id === user.id) {
-      myTodaySeconds = totalSeconds
-    }
 
     let studyStatus: 'studying' | 'paused' | 'not_started' | 'completed' = 'not_started'
     if (active) {
@@ -149,6 +151,8 @@ export default async function StudyRoomPage() {
     }
   })
 
+  const myTodaySeconds = members.find((m) => m.user_id === user.id)?.todaySeconds || 0
+
   return (
     <StudyRoomView
       group={group}
@@ -156,7 +160,7 @@ export default async function StudyRoomPage() {
       activeSession={activeSession}
       currentUserId={user.id}
       todayStudySeconds={myTodaySeconds}
-      events={events as any}
+      events={events}
     />
   )
 }
