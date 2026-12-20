@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { signupSchema, loginSchema, forgotPasswordSchema, resetPasswordSchema } from '@/lib/validations'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
+import type { ZodError } from 'zod'
 
 export type ActionResult<T = void> = {
   success: boolean
@@ -11,8 +12,8 @@ export type ActionResult<T = void> = {
   error?: string
 }
 
-function getZodErrorMessage(error: any): string {
-  return error?.issues?.[0]?.message || error?.errors?.[0]?.message || 'Invalid input data'
+function getZodErrorMessage(error: ZodError): string {
+  return error.issues[0]?.message || 'Invalid input data'
 }
 
 export async function signUp(formData: FormData): Promise<ActionResult> {
