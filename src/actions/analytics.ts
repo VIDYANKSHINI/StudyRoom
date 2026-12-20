@@ -147,25 +147,27 @@ export async function getHistoryByDate(date: string) {
     .select('user_id')
     .eq('group_id', groupId)
 
-  const memberIds = (rawMembers || []).map((m: any) => m.user_id)
+  const memberIds = (rawMembers || []).map((m: { user_id: string }) => m.user_id)
   const { data: profiles } = await supabase
     .from('profiles')
     .select('id, full_name, avatar_url')
     .in('id', memberIds.length > 0 ? memberIds : [user.id])
 
-  const profileMap = new Map((profiles || []).map((p: any) => [p.id, p]))
+  const profileMap = new Map(
+    (profiles || []).map((p: { id: string; full_name: string; avatar_url: string | null }) => [p.id, p])
+  )
 
-  const sessions = (rawSessionsRes.data || []).map((s: any) => ({
+  const sessions = (rawSessionsRes.data || []).map((s: { user_id: string; [key: string]: unknown }) => ({
     ...s,
     profiles: profileMap.get(s.user_id) || { full_name: 'Member', avatar_url: null },
   }))
 
-  const tasks = (rawTasksRes.data || []).map((t: any) => ({
+  const tasks = (rawTasksRes.data || []).map((t: { user_id: string; [key: string]: unknown }) => ({
     ...t,
     profiles: profileMap.get(t.user_id) || { full_name: 'Member', avatar_url: null },
   }))
 
-  const events = (rawEventsRes.data || []).map((e: any) => ({
+  const events = (rawEventsRes.data || []).map((e: { user_id: string; [key: string]: unknown }) => ({
     ...e,
     profiles: profileMap.get(e.user_id) || { full_name: 'Member', avatar_url: null },
   }))
