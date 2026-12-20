@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { GoalsView } from '@/components/goals/goals-view'
 import { getTodayDate } from '@/lib/utils'
+import type { Profile, Task } from '@/types/database.types'
 
 export const dynamic = 'force-dynamic'
 
@@ -41,15 +42,17 @@ export default async function GoalsPage({ searchParams }: GoalsPageProps) {
     .select('user_id')
     .eq('group_id', groupId)
 
-  const memberIds = (rawMembers || []).map((m: any) => m.user_id)
+  const memberIds = (rawMembers || []).map((m: { user_id: string }) => m.user_id)
 
-  // 2. Fetch profiles for circle members
+  // 2. Fetch profiles for group members
   const { data: profiles } = await supabase
     .from('profiles')
     .select('id, full_name, avatar_url')
     .in('id', memberIds.length > 0 ? memberIds : [user.id])
 
-  const profileMap = new Map((profiles || []).map((p: any) => [p.id, p]))
+  const profileMap = new Map<string, Pick<Profile, 'id' | 'full_name' | 'avatar_url'>>(
+    (profiles || []).map((p: Pick<Profile, 'id' | 'full_name' | 'avatar_url'>) => [p.id, p])
+  )
 
   const members = (memberIds || []).map((uid: string) => ({
     user_id: uid,
@@ -70,7 +73,9 @@ export default async function GoalsPage({ searchParams }: GoalsPageProps) {
   }
 
   // 4. Enrich tasks with profile info
-  const enrichedTasks = (rawTasks || []).map((t: any) => ({
+  const enrichedTasks: (Task & { profiles: { full_name: string; avatar_url: string | null } })[] = (
+    (rawTasks as Task[] | null) || []
+  ).map((t) => ({
     ...t,
     profiles: {
       full_name: profileMap.get(t.user_id)?.full_name || 'Member',
@@ -81,7 +86,7 @@ export default async function GoalsPage({ searchParams }: GoalsPageProps) {
   return (
     <GoalsView
       groupId={groupId}
-      tasks={enrichedTasks as any}
+      tasks={enrichedTasks}
       members={members}
       currentUserId={user.id}
       selectedDate={targetDate}
