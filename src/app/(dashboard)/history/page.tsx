@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { HistoryView } from '@/components/history/history-view'
 import { getTodayDate } from '@/lib/utils'
+import type { Profile, StudyEventWithProfile, StudySession, Task } from '@/types/database.types'
 
 export const dynamic = 'force-dynamic'
 
@@ -49,13 +50,15 @@ export default async function HistoryPage({ searchParams }: HistoryPageProps) {
     .select('user_id')
     .eq('group_id', groupId)
 
-  const memberUserIds = (rawMembers || []).map((m: any) => m.user_id)
+  const memberUserIds = (rawMembers || []).map((m: { user_id: string }) => m.user_id)
   const { data: profiles } = await supabase
     .from('profiles')
     .select('id, full_name, avatar_url')
     .in('id', memberUserIds.length > 0 ? memberUserIds : [user.id])
 
-  const profileMap = new Map((profiles || []).map((p: any) => [p.id, p]))
+  const profileMap = new Map<string, Pick<Profile, 'id' | 'full_name' | 'avatar_url'>>(
+    (profiles || []).map((p: Pick<Profile, 'id' | 'full_name' | 'avatar_url'>) => [p.id, p])
+  )
 
   // 2. Fetch today & yesterday sessions to calculate overview cards
   const { data: recentSessions } = await supabase
@@ -64,7 +67,7 @@ export default async function HistoryPage({ searchParams }: HistoryPageProps) {
     .eq('group_id', groupId)
     .gte('started_at', `${yesterday}T00:00:00Z`)
 
-  const membersOverview = (rawMembers || []).map((m: any) => {
+  const membersOverview = (rawMembers || []).map((m: { user_id: string }) => {
     let todaySecs = 0
     let yesterdaySecs = 0
 
@@ -130,20 +133,22 @@ export default async function HistoryPage({ searchParams }: HistoryPageProps) {
       .order('created_at', { ascending: false }),
   ])
 
-  const daySessions = (dateSessionsRes.data || []).map((s: any) => ({
+  const daySessions = ((dateSessionsRes.data as StudySession[] | null) || []).map((s) => ({
     ...s,
     profiles: profileMap.get(s.user_id) || { full_name: 'Member', avatar_url: null },
   }))
 
-  const dayTasks = (dateTasksRes.data || []).map((t: any) => ({
+  const dayTasks = ((dateTasksRes.data as Task[] | null) || []).map((t) => ({
     ...t,
     profiles: profileMap.get(t.user_id) || { full_name: 'Member', avatar_url: null },
   }))
 
-  const dayEvents = (dateEventsRes.data || []).map((e: any) => ({
-    ...e,
-    profiles: profileMap.get(e.user_id) || { id: e.user_id, full_name: 'Member', avatar_url: null },
-  }))
+  const dayEvents: StudyEventWithProfile[] = (dateEventsRes.data || []).map(
+    (e: StudyEventWithProfile) => ({
+      ...e,
+      profiles: profileMap.get(e.user_id) || { id: e.user_id, full_name: 'Member', avatar_url: null },
+    })
+  )
 
   return (
     <HistoryView
