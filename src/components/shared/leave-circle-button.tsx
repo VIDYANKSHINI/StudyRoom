@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { leaveCircle } from '@/actions/groups'
 import { LogOut, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -11,6 +12,7 @@ interface LeaveCircleButtonProps {
 }
 
 export function LeaveCircleButton({ className = '', variant = 'button' }: LeaveCircleButtonProps) {
+  const router = useRouter()
   const [isLeaving, setIsLeaving] = useState(false)
 
   const handleLeave = async (e: React.MouseEvent) => {
@@ -27,16 +29,19 @@ export function LeaveCircleButton({ className = '', variant = 'button' }: LeaveC
       const res = await leaveCircle()
       if (res?.success) {
         toast.success('You have left the study group.')
-        window.location.href = '/group'
+        router.push('/group')
+        router.refresh()
       } else if (res?.error) {
         toast.error(res.error)
         setIsLeaving(false)
       } else {
-        window.location.href = '/group'
+        router.push('/group')
+        router.refresh()
       }
-    } catch (err: any) {
-      if (err?.message?.includes('NEXT_REDIRECT')) {
-        window.location.href = '/group'
+    } catch (err: unknown) {
+      if (err instanceof Error && err.message.includes('NEXT_REDIRECT')) {
+        router.push('/group')
+        router.refresh()
       } else {
         toast.error('Failed to leave group. Please try again.')
         setIsLeaving(false)
