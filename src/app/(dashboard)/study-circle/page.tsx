@@ -4,10 +4,11 @@ import { getTodayDate, formatDuration, getInitials, formatDate } from '@/lib/uti
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import { RemoveMemberButton } from '@/components/shared/remove-member-button'
 import { LeaveCircleButton } from '@/components/shared/leave-circle-button'
-import { Clock, CheckSquare, Calendar, Globe, Shield, UserPlus, Users } from 'lucide-react'
+import { Clock, CheckSquare, Calendar, Globe, Shield, Users } from 'lucide-react'
+import type { Profile, StudySession, Task } from '@/types/database.types'
 
 export const dynamic = 'force-dynamic'
 
@@ -51,15 +52,24 @@ export default async function StudyCirclePage() {
     .select('id, user_id, role, joined_at')
     .eq('group_id', groupId)
 
-  const memberUserIds = (rawMembers || []).map((m: any) => m.user_id)
+  const memberUserIds = (rawMembers || []).map((m: { user_id: string }) => m.user_id)
   const { data: profiles } = await supabase
     .from('profiles')
     .select('id, full_name, avatar_url, timezone, created_at')
     .in('id', memberUserIds.length > 0 ? memberUserIds : [user.id])
 
-  const profileMap = new Map((profiles || []).map((p: any) => [p.id, p]))
+  const profileMap = new Map<
+    string,
+    Pick<Profile, 'id' | 'full_name' | 'avatar_url' | 'timezone' | 'created_at'>
+  >(
+    (profiles || []).map(
+      (p: Pick<Profile, 'id' | 'full_name' | 'avatar_url' | 'timezone' | 'created_at'>) => [p.id, p]
+    )
+  )
 
-  const members = (rawMembers || []).map((m: any) => ({
+  const members = (
+    (rawMembers as { id: string; user_id: string; role: string; joined_at: string }[] | null) || []
+  ).map((m) => ({
     ...m,
     profiles: profileMap.get(m.user_id) || {
       id: m.user_id,
@@ -118,10 +128,11 @@ export default async function StudyCirclePage() {
 
       {/* Member Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {(members || []).map((m: any) => {
-          const userSessions = (sessions || []).filter((s) => s.user_id === m.user_id)
-          const userTasks = (tasks || []).filter((t) => t.user_id === m.user_id)
-          const active = userSessions.find((s) => s.status === 'active')
+        {(members || []).map((m) => {
+          const userSessions = ((sessions as StudySession[] | null) || []).filter(
+            (s) => s.user_id === m.user_id
+          )
+          const userTasks = ((tasks as Task[] | null) || []).filter((t) => t.user_id === m.user_id)
           const completedCount = userTasks.filter((t) => t.is_completed).length
           const isCurrentUser = m.user_id === user.id
 
