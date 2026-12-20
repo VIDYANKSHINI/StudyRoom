@@ -4,18 +4,20 @@ import { createClient } from '@/lib/supabase/server'
 import { createGroupSchema, joinGroupSchema } from '@/lib/validations'
 import { generateInviteCode } from '@/lib/utils'
 import { revalidatePath } from 'next/cache'
-import { redirect } from 'next/navigation'
+import type { ZodError } from 'zod'
 import { ActionResult } from './auth'
 
-function getZodErrorMessage(error: any): string {
-  return error?.issues?.[0]?.message || error?.errors?.[0]?.message || 'Invalid input data'
+function getZodErrorMessage(error: ZodError): string {
+  return error.issues[0]?.message || 'Invalid input data'
 }
+
+type SupabaseClientType = Awaited<ReturnType<typeof createClient>>
 
 /**
  * Safely removes a user from their current circle, ending active sessions,
  * transferring ownership to the oldest remaining member if needed, and logging the event.
  */
-async function safelyLeaveCurrentCircle(supabase: any, userId: string) {
+async function safelyLeaveCurrentCircle(supabase: SupabaseClientType, userId: string) {
   const { data: member } = await supabase
     .from('group_members')
     .select('group_id, role')
@@ -389,15 +391,17 @@ export async function getDashboardData() {
   ])
 
   // Fetch profiles for members
-  const memberUserIds = (rawMembersRes.data || []).map((m: any) => m.user_id)
+  const memberUserIds = (rawMembersRes.data || []).map((m: { user_id: string }) => m.user_id)
   const { data: profiles } = await supabase
     .from('profiles')
     .select('id, full_name, avatar_url, timezone')
     .in('id', memberUserIds.length > 0 ? memberUserIds : [user.id])
 
-  const profileMap = new Map((profiles || []).map((p: any) => [p.id, p]))
+  const profileMap = new Map(
+    (profiles || []).map((p: { id: string; full_name: string; avatar_url: string | null; timezone: string }) => [p.id, p])
+  )
 
-  const members = (rawMembersRes.data || []).map((m: any) => ({
+  const members = (rawMembersRes.data || []).map((m: { user_id: string; [key: string]: unknown }) => ({
     ...m,
     profiles: profileMap.get(m.user_id) || {
       id: m.user_id,
@@ -407,7 +411,7 @@ export async function getDashboardData() {
     },
   }))
 
-  const events = (rawEventsRes.data || []).map((e: any) => ({
+  const events = (rawEventsRes.data || []).map((e: { user_id: string; [key: string]: unknown }) => ({
     ...e,
     profiles: profileMap.get(e.user_id) || {
       id: e.user_id,
