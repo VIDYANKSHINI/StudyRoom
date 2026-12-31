@@ -14,22 +14,25 @@
 ![Version](https://img.shields.io/badge/Version-0.1.0-7C3AED?style=for-the-badge)
 ![License](https://img.shields.io/badge/License-MIT-FACC15?style=for-the-badge)
 [![CI](https://img.shields.io/github/actions/workflow/status/VIDYANKSHINI/StudyRoom/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/VIDYANKSHINI/StudyRoom/actions/workflows/ci.yml)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://threefold-gilt.vercel.app/)
 ![PRs Welcome](https://img.shields.io/badge/PRs-welcome-10B981?style=for-the-badge)
 
 ---
 
-## Demo & Screenshots
+## Live Demo & App Preview
 
-- **Live Demo:** `[Add Live Deployment URL here]`
-- **Walkthrough GIF:** `![StudyRoom Demo](./docs/demo.gif)`
+- **Live App:** [https://threefold-gilt.vercel.app/](https://threefold-gilt.vercel.app/)
 
-| View | Screenshot Placeholder |
-| :--- | :--- |
-| Landing Page (`/`) | `![Landing Page](./docs/screenshots/landing.png)` |
-| Group Dashboard (`/dashboard`) | `![Group Dashboard](./docs/screenshots/dashboard.png)` |
-| Study Room & Timer (`/study-room`) | `![Study Room](./docs/screenshots/study-room.png)` |
-| Daily Academic Goals (`/goals`) | `![Daily Goals](./docs/screenshots/goals.png)` |
-| History & Analytics (`/history`, `/analytics`) | `![Analytics](./docs/screenshots/analytics.png)` |
+| View | Route | What You Can Try |
+| :--- | :--- | :--- |
+| Landing Page | [`/`](https://threefold-gilt.vercel.app/) | Overview of StudyRoom features and onboarding flow |
+| Group Setup | [`/group`](https://threefold-gilt.vercel.app/group) | Create a study group or join/switch via an 8-character invite code |
+| Group Dashboard | [`/dashboard`](https://threefold-gilt.vercel.app/dashboard) | Live presence cards, combined study hours, daily targets & activity feed |
+| Study Room & Timer | [`/study-room`](https://threefold-gilt.vercel.app/study-room) | Database-synced focus timer (`Start`, `Pause`, `Resume`, `End`) & Google Meet link |
+| Daily Academic Goals | [`/goals`](https://threefold-gilt.vercel.app/goals) | Date-filtered tasks with subjects, priorities, and friend filters |
+| History & Analytics | [`/history`](https://threefold-gilt.vercel.app/history) / [`/analytics`](https://threefold-gilt.vercel.app/analytics) | Monthly activity calendar and Recharts study duration & task charts |
+
+> *Visual walkthrough GIFs and screenshots can be added under `docs/` as UI enhancements are contributed.*
 
 ---
 
