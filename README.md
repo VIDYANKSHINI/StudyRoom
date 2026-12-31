@@ -13,6 +13,8 @@
 ![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL_%2B_Realtime-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)
 ![Version](https://img.shields.io/badge/Version-0.1.0-7C3AED?style=for-the-badge)
 ![License](https://img.shields.io/badge/License-MIT-FACC15?style=for-the-badge)
+[![CI](https://img.shields.io/github/actions/workflow/status/VIDYANKSHINI/ThreeFold/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/VIDYANKSHINI/ThreeFold/actions/workflows/ci.yml)
+![PRs Welcome](https://img.shields.io/badge/PRs-welcome-10B981?style=for-the-badge)
 
 ---
 
@@ -133,7 +135,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 | `npm run build` | Compiles the optimized production build via `next build` |
 | `npm run start` | Runs the production Next.js server on port `3000` (requires `npm run build` first) |
 | `npm run lint` | Runs ESLint across the repository (`eslint`) |
-| `npx tsc --noEmit` | Runs strict TypeScript type-checking without emitting files |
+| `npm run typecheck` | Runs strict TypeScript type-checking (`tsc --noEmit`) |
 
 ### Typical Application Workflow
 
@@ -149,8 +151,18 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ```text
 studyroom/
+├── .editorconfig                                 # Consistent editor formatting rules
 ├── .env.example                                  # Environment variable template
+├── .nvmrc                                        # Pinned Node.js runtime version (20)
+├── .github/                                      # Issue/PR templates, CI workflow, CODEOWNERS & Dependabot
+├── CHANGELOG.md                                  # Versioned release & feature history
+├── CODE_OF_CONDUCT.md                            # Community behavior & collaboration standards
+├── CONTRIBUTING.md                               # Fork, setup, branch & PR guidelines for contributors
+├── LICENSE                                       # MIT License
+├── SECURITY.md                                   # Security architecture & vulnerability reporting policy
 ├── components.json                               # shadcn/ui configuration (base-nova)
+├── docs/
+│   └── ARCHITECTURE.md                           # Technical architecture & Supabase query guide
 ├── eslint.config.mjs                             # ESLint 9 flat config (Next.js + TS)
 ├── guide.md                                      # Docker & CI/CD DevOps implementation guide
 ├── next.config.ts                                # Next.js config (Turbopack, image domains, Server Actions)
@@ -171,6 +183,7 @@ studyroom/
 │   │   ├── globals.css                           # Tailwind v4 styles and Paperfolio utilities
 │   │   ├── layout.tsx                            # Root layout, Geist fonts, metadata, Sonner toaster
 │   │   ├── page.tsx                              # Public landing page
+│   │   ├── api/health/route.ts                   # Healthcheck JSON endpoint for Docker/uptime probes
 │   │   ├── auth/callback/route.ts                # Supabase OAuth/email code exchange callback
 │   │   ├── group/page.tsx                        # Group creation, invite join, and switching flow
 │   │   ├── (auth)/                               # Auth pages (login, signup, forgot/reset password)
@@ -217,8 +230,8 @@ studyroom/
 - [x] Daily academic goals with priorities, date filtering, and member filtering
 - [x] Shared Google Meet link integration and live group activity feed
 - [x] Monthly study history calendar and Recharts group analytics
-- [ ] Production Docker containerization (`Dockerfile`, `docker-compose.yml`, `/api/health`) per [`guide.md`](./guide.md)
-- [ ] Automated GitHub Actions CI/CD workflow for lint, typecheck, and container publishing
+- [x] GitHub Actions CI workflow (lint, typecheck, build) & `/api/health` endpoint
+- [ ] Production Docker containerization (`Dockerfile`, `docker-compose.yml`) per [`guide.md`](./guide.md)
 - [ ] Automated unit and end-to-end test suite (Vitest / Playwright)
 - [ ] Daily study streak badges and exportable weekly PDF/CSV summaries
 
@@ -226,19 +239,19 @@ studyroom/
 
 ## Contributing
 
-Contributions are welcome! Please follow the standard fork-and-pull-request workflow:
+Contributions are welcome! Please read [`CONTRIBUTING.md`](./CONTRIBUTING.md), [`CODE_OF_CONDUCT.md`](./CODE_OF_CONDUCT.md), and [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) before starting.
 
-1. **Fork** the repository on GitHub.
-2. **Create** a feature branch (`git checkout -b feat/your-feature-name`).
-3. **Verify** your changes pass `npx tsc --noEmit` and `npm run lint`.
-4. **Commit** with clear, concise messages (`git commit -m "feat: add your feature"`).
-5. **Push** to your fork (`git push origin feat/your-feature-name`) and open a **Pull Request**.
+1. **Fork** the repository and create a feature branch (`git checkout -b feat/your-feature`).
+2. **Verify** locally (`npm run lint`, `npm run typecheck`, `npm run build`).
+3. **Open a Pull Request** using our PR template and link the issue (`Closes #...`).
+
+For security issues, please follow [`SECURITY.md`](./SECURITY.md). Release notes are tracked in [`CHANGELOG.md`](./CHANGELOG.md).
 
 ---
 
 ## License
 
-This project is licensed under the **MIT License** — see the `LICENSE` file (or add one to your repository) for details.
+This project is licensed under the **MIT License** — see [`LICENSE`](./LICENSE) for details.
 
 ---
 
