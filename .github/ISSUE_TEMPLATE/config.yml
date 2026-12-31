@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Security Vulnerability
-    url: https://github.com/VIDYANKSHINI/ThreeFold/security/advisories/new
+    url: https://github.com/VIDYANKSHINI/StudyRoom/security/advisories/new
     about: Please report security issues privately instead of using public issues.
   - name: Contributing Guide
-    url: https://github.com/VIDYANKSHINI/ThreeFold/blob/main/CONTRIBUTING.md
+    url: https://github.com/VIDYANKSHINI/StudyRoom/blob/main/CONTRIBUTING.md
     about: Read setup instructions, coding rules, and PR guidelines before starting.

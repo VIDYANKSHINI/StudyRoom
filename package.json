@@ -6,12 +6,12 @@
   "private": true,
   "repository": {
     "type": "git",
-    "url": "https://github.com/VIDYANKSHINI/ThreeFold.git"
+    "url": "https://github.com/VIDYANKSHINI/StudyRoom.git"
   },
   "bugs": {
-    "url": "https://github.com/VIDYANKSHINI/ThreeFold/issues"
+    "url": "https://github.com/VIDYANKSHINI/StudyRoom/issues"
   },
-  "homepage": "https://github.com/VIDYANKSHINI/ThreeFold#readme",
+  "homepage": "https://github.com/VIDYANKSHINI/StudyRoom#readme",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

@@ -15,18 +15,18 @@ Thank you for your interest in contributing to **StudyRoom**! This guide outline
 
 ## Local Development Setup
 
-1. **Fork** this repository (`https://github.com/VIDYANKSHINI/ThreeFold.git`) and clone your fork:
+1. **Fork** this repository (`https://github.com/VIDYANKSHINI/StudyRoom.git`) and clone your fork:
 
    ```bash
-   git clone https://github.com/YOUR-USERNAME/ThreeFold.git
-   cd ThreeFold
+   git clone https://github.com/<your-github-username>/StudyRoom.git
+   cd StudyRoom
    npm install
    ```
 
 2. **Add Upstream Remote:**
 
    ```bash
-   git remote add upstream https://github.com/VIDYANKSHINI/ThreeFold.git
+   git remote add upstream https://github.com/VIDYANKSHINI/StudyRoom.git
    ```
 
 3. **Set Up Supabase Locally / Cloud:**

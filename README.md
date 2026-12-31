@@ -13,7 +13,7 @@
 ![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL_%2B_Realtime-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)
 ![Version](https://img.shields.io/badge/Version-0.1.0-7C3AED?style=for-the-badge)
 ![License](https://img.shields.io/badge/License-MIT-FACC15?style=for-the-badge)
-[![CI](https://img.shields.io/github/actions/workflow/status/VIDYANKSHINI/ThreeFold/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/VIDYANKSHINI/ThreeFold/actions/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/VIDYANKSHINI/StudyRoom/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/VIDYANKSHINI/StudyRoom/actions/workflows/ci.yml)
 ![PRs Welcome](https://img.shields.io/badge/PRs-welcome-10B981?style=for-the-badge)
 
 ---
@@ -81,8 +81,8 @@
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/VIDYANKSHINI/ThreeFold.git
-cd ThreeFold
+git clone https://github.com/VIDYANKSHINI/StudyRoom.git
+cd StudyRoom
 ```
 
 ### 2. Install Dependencies
@@ -257,6 +257,6 @@ This project is licensed under the **MIT License** — see [`LICENSE`](./LICENSE
 
 ## Contact & Author
 
-- **Author:** `[Your Name]`
+- **Author:** Vidyankshini Vibhute
 - **GitHub:** [@VIDYANKSHINI](https://github.com/VIDYANKSHINI)
-- **Email:** `[your-email@example.com]`
+- **Email:** [vibhutevidyankshini8@gmail.com](mailto:vibhutevidyankshini8@gmail.com)
