@@ -1,12 +1,23 @@
 {
   "name": "studyroom",
   "version": "0.1.0",
+  "description": "Collaborative study accountability workspace for groups of friends built with Next.js 16 and Supabase.",
+  "license": "MIT",
   "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/VIDYANKSHINI/ThreeFold.git"
+  },
+  "bugs": {
+    "url": "https://github.com/VIDYANKSHINI/ThreeFold/issues"
+  },
+  "homepage": "https://github.com/VIDYANKSHINI/ThreeFold#readme",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
