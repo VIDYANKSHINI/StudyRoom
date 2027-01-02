@@ -96,6 +96,8 @@ jobs:
               ``,
               `> **Automated Code Checks:** Watch the **CI / Lint, Typecheck & Build** check below to confirm \`npm run lint\`, \`npm run typecheck\`, \`npm run build\`, and Supabase \`PGRST200\` safety pass cleanly.`,
               `> Maintainer (@VIDYANKSHINI) will review once all checks are green ✅.`,
+              ``,
+              `⭐ *Enjoying contributing to **StudyRoom**? Don't forget to star the [repository](https://github.com/VIDYANKSHINI/StudyRoom)!*`,
             ].join('\n');
 
             // Update existing bot comment if present, otherwise create one

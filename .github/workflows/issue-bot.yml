@@ -1,20 +1,22 @@
-name: Issue Welcome Bot
+name: Issue & Contributor Engagement Bot
 
 on:
   issues:
     types: [opened]
+  issue_comment:
+    types: [created]
 
 permissions:
   issues: write
 
 jobs:
-  welcome:
-    name: SWOC Issue Welcome
+  welcome-issue:
+    name: SWOC New Issue Welcome
     runs-on: ubuntu-latest
-    if: github.actor != 'VIDYANKSHINI' && !endsWith(github.actor, '[bot]')
+    if: github.event_name == 'issues' && github.actor != 'VIDYANKSHINI' && !endsWith(github.actor, '[bot]')
 
     steps:
-      - name: Post contributor welcome message
+      - name: Post new issue welcome message
         uses: actions/github-script@v7
         with:
           script: |
@@ -28,9 +30,57 @@ jobs:
               issue_number,
               body: [
                 `👋 Hey @${author}, thanks for opening this issue on **StudyRoom**!`,
-                ``,
-                `- If you'd like to work on an issue for **SWOC**, comment on the target issue and wait for `@VIDYANKSHINI` to assign you.`,
-                `- Please read [\`CONTRIBUTING.md\`](https://github.com/VIDYANKSHINI/StudyRoom/blob/main/CONTRIBUTING.md) and [\`docs/ARCHITECTURE.md\`](https://github.com/VIDYANKSHINI/StudyRoom/blob/main/docs/ARCHITECTURE.md) before opening a PR.`,
-                `- Always run \`npm run lint\`, \`npm run typecheck\`, and \`npm run build\` before submitting!`,
+                '',
+                '- If you would like to work on an issue for **SWOC**, comment your implementation plan on the target issue and wait for `@VIDYANKSHINI` to assign it to you.',
+                '- Please read [`CONTRIBUTING.md`](https://github.com/VIDYANKSHINI/StudyRoom/blob/main/CONTRIBUTING.md) and [`docs/ARCHITECTURE.md`](https://github.com/VIDYANKSHINI/StudyRoom/blob/main/docs/ARCHITECTURE.md) before opening a PR.',
+                '- Always verify locally with `npm run lint`, `npm run typecheck`, and `npm run build` before submitting!',
+                '',
+                '⭐ **If you find StudyRoom helpful, please give the [repository](https://github.com/VIDYANKSHINI/StudyRoom) a star!** It really supports the project and helps more contributors discover it.',
+              ].join('\n'),
+            });
+
+  welcome-contributor-comment:
+    name: SWOC Contributor Interest Reply
+    runs-on: ubuntu-latest
+    if: >
+      github.event_name == 'issue_comment' &&
+      !github.event.issue.pull_request &&
+      github.event.issue.state == 'open' &&
+      github.actor != 'VIDYANKSHINI' &&
+      !endsWith(github.actor, '[bot]')
+
+    steps:
+      - name: Reply to contributor with positive acknowledgment and star prompt
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const issue_number = context.payload.issue.number;
+            const author = context.payload.comment.user.login;
+            const marker = `<!-- studyroom-contributor-reply:${author} -->`;
+
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner,
+              repo,
+              issue_number,
+              per_page: 100,
+            });
+
+            // Only post once per contributor on a given issue to avoid noisy duplicates
+            if (comments.some((c) => c.body && c.body.includes(marker))) {
+              return;
+            }
+
+            await github.rest.issues.createComment({
+              owner,
+              repo,
+              issue_number,
+              body: [
+                marker,
+                `🙌 Awesome, thank you for showing interest and sharing your approach, @${author}! We truly appreciate your enthusiasm for contributing to **StudyRoom** under **SWOC**.`,
+                '',
+                '⏳ **Next Step:** Please hang tight while our Project Admin (`@VIDYANKSHINI`) reviews your request and assigns the issue to you. Once assigned, feel free to fork the repo, follow [`CONTRIBUTING.md`](https://github.com/VIDYANKSHINI/StudyRoom/blob/main/CONTRIBUTING.md) & [`docs/ARCHITECTURE.md`](https://github.com/VIDYANKSHINI/StudyRoom/blob/main/docs/ARCHITECTURE.md), and submit your PR with passing `npm run lint`, `npm run typecheck`, and `npm run build` checks!',
+                '',
+                '⭐ **In the meantime, if you like what we are building, please consider giving the [StudyRoom repository](https://github.com/VIDYANKSHINI/StudyRoom) a star!** Your support helps the community grow.',
               ].join('\n'),
             });
