@@ -1,22 +1,8 @@
 'use server'
 
-import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { ActionResult } from './auth'
-
-async function getAuthAndGroup() {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return { supabase, user: null, groupId: null }
-
-  const { data: member } = await supabase
-    .from('group_members')
-    .select('group_id')
-    .eq('user_id', user.id)
-    .single()
-
-  return { supabase, user, groupId: member?.group_id || null }
-}
+import { getAuthAndGroup } from './helpers'
 
 export async function startStudySession(): Promise<ActionResult<{ session_id: string; started_at: string }>> {
   const { supabase, user } = await getAuthAndGroup()

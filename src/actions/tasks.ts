@@ -1,30 +1,10 @@
 'use server'
 
-import { createClient } from '@/lib/supabase/server'
 import { taskSchema, dailyGoalSchema } from '@/lib/validations'
 import { revalidatePath } from 'next/cache'
-import type { ZodError } from 'zod'
 import { ActionResult } from './auth'
+import { getAuthAndGroup, getZodErrorMessage } from './helpers'
 import { Task, DailyGoal } from '@/types/database.types'
-
-function getZodErrorMessage(error: ZodError): string {
-  return error.issues[0]?.message || 'Invalid input data'
-}
-
-async function getAuthAndGroup() {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-
-  if (!user) return { supabase, user: null, groupId: null }
-
-  const { data: member } = await supabase
-    .from('group_members')
-    .select('group_id')
-    .eq('user_id', user.id)
-    .single()
-
-  return { supabase, user, groupId: member?.group_id || null }
-}
 
 // ============================================================
 // DAILY GOALS

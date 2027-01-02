@@ -179,6 +179,7 @@ studyroom/
 │   │   ├── analytics.ts                          # Study trends, task analytics, calendar & history queries
 │   │   ├── auth.ts                               # Signup, login, logout, password reset, profile updates
 │   │   ├── groups.ts                             # Create, join/switch, leave, and remove group members
+│   │   ├── helpers.ts                            # Shared auth/group lookup and Zod error helpers
 │   │   ├── meet.ts                               # Fetch and update group Google Meet URL
 │   │   ├── sessions.ts                           # Start, pause, resume, end, and query study sessions
 │   │   └── tasks.ts                              # Daily goals and task CRUD + completion toggles
