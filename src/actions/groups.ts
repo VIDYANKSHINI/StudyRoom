@@ -4,12 +4,8 @@ import { createClient } from '@/lib/supabase/server'
 import { createGroupSchema, joinGroupSchema } from '@/lib/validations'
 import { generateInviteCode } from '@/lib/utils'
 import { revalidatePath } from 'next/cache'
-import type { ZodError } from 'zod'
 import { ActionResult } from './auth'
-
-function getZodErrorMessage(error: ZodError): string {
-  return error.issues[0]?.message || 'Invalid input data'
-}
+import { getZodErrorMessage } from './helpers'
 
 type SupabaseClientType = Awaited<ReturnType<typeof createClient>>
 
