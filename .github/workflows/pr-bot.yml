@@ -1,0 +1,124 @@
+name: PR Verification Bot
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  pull-requests: write
+  issues: write
+
+jobs:
+  verify-pr:
+    name: PR Hygiene & Auto-Label Bot
+    runs-on: ubuntu-latest
+    if: github.actor != 'dependabot[bot]'
+
+    steps:
+      - name: Inspect PR files, labels & post verification summary
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const pull_number = context.payload.pull_request.number;
+            const pr = context.payload.pull_request;
+            const author = pr.user.login;
+            const body = (pr.body || '').trim();
+
+            // 1. Fetch changed files (read-only API, never checks out fork code)
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              owner,
+              repo,
+              pull_number,
+              per_page: 100,
+            });
+
+            const filenames = files.map((f) => f.filename);
+
+            // 2. Determine category labels based on changed paths
+            const desiredLabels = new Set();
+            for (const file of filenames) {
+              if (file.startsWith('src/components/') || file.startsWith('src/app/') && !file.startsWith('src/app/api/') || file.endsWith('.css')) {
+                desiredLabels.add('frontend');
+              }
+              if (file.startsWith('src/actions/') || file.startsWith('src/app/api/') || file.startsWith('src/lib/') || file.startsWith('supabase/')) {
+                desiredLabels.add('backend');
+              }
+              if (file.endsWith('.md') || file.startsWith('docs/')) {
+                desiredLabels.add('documentation');
+              }
+              if (file.startsWith('.github/') || file === 'Dockerfile' || file === '.dockerignore') {
+                desiredLabels.add('devops');
+              }
+            }
+
+            // Only apply labels that exist in the repository
+            const repoLabels = await github.paginate(github.rest.issues.listLabelsForRepo, {
+              owner,
+              repo,
+              per_page: 100,
+            });
+            const existingNames = new Set(repoLabels.map((l) => l.name));
+            const labelsToAdd = [...desiredLabels].filter((name) => existingNames.has(name));
+
+            if (labelsToAdd.length > 0) {
+              await github.rest.issues.addLabels({
+                owner,
+                repo,
+                issue_number: pull_number,
+                labels: labelsToAdd,
+              });
+            }
+
+            // 3. Check PR hygiene rules
+            const hasDescription = body.length >= 25;
+            const hasIssueRef = /#\d+/.test(body);
+            const touchesEnv = filenames.some((f) => /^\.env(\.local|\..+)?$/.test(f) && f !== '.env.example');
+
+            const statusRows = [
+              `| PR Description (${body.length} chars) | ${hasDescription ? '✅ Looks good' : '⚠️ Please describe your changes clearly'} |`,
+              `| Linked Issue (\`#issue\`) | ${hasIssueRef ? '✅ Issue referenced' : '⚠️ Link the issue you are solving (e.g. `Closes #12`)'} |`,
+              `| Secret Files Check | ${!touchesEnv ? '✅ No `.env` files modified' : '❌ Remove `.env` secret file from PR!'} |`,
+              `| Changed Files Count | \`${filenames.length}\` file(s) |`,
+              `| Auto-Applied Labels | ${labelsToAdd.length > 0 ? labelsToAdd.map((l) => `\`${l}\``).join(', ') : '`none`'} |`,
+            ];
+
+            const marker = '<!-- studyroom-pr-bot -->';
+            const commentBody = [
+              marker,
+              `### 🤖 StudyRoom PR Verification Bot`,
+              ``,
+              `Hey @${author}, thanks for opening this Pull Request! Here is your automated PR check summary:`,
+              ``,
+              `| Check | Status |`,
+              `| :--- | :--- |`,
+              ...statusRows,
+              ``,
+              `> **Automated Code Checks:** Watch the **CI / Lint, Typecheck & Build** check below to confirm \`npm run lint\`, \`npm run typecheck\`, \`npm run build\`, and Supabase \`PGRST200\` safety pass cleanly.`,
+              `> Maintainer (@VIDYANKSHINI) will review once all checks are green ✅.`,
+            ].join('\n');
+
+            // Update existing bot comment if present, otherwise create one
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner,
+              repo,
+              issue_number: pull_number,
+              per_page: 100,
+            });
+            const existing = comments.find((c) => c.body && c.body.includes(marker));
+
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner,
+                repo,
+                comment_id: existing.id,
+                body: commentBody,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number: pull_number,
+                body: commentBody,
+              });
+            }

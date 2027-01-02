@@ -19,6 +19,17 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
+      - name: Security & Supabase Guard Checks
+        run: |
+          if [ -n "$(git ls-files '.env' '.env.local' '.env.*.local')" ]; then
+            echo "::error::Tracked environment secret file detected (.env / .env.local). Remove it before merging!"
+            exit 1
+          fi
+          if grep -rnE "profiles\s*\(" src/app/ src/actions/ ; then
+            echo "::error::Nested PostgREST profiles(...) join detected! Use batch .from('profiles').in('id', userIds) instead to avoid PGRST200 errors."
+            exit 1
+          fi
+
       - name: Set up Node.js 20
         uses: actions/setup-node@v7
         with:
