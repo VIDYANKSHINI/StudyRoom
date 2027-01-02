@@ -1,8 +1,10 @@
 name: PR Verification Bot
 
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_run:
+    workflows: ["CI"]
+    types:
+      - completed
 
 permissions:
   pull-requests: write
@@ -12,20 +14,48 @@ jobs:
   verify-pr:
     name: PR Hygiene & Auto-Label Bot
     runs-on: ubuntu-latest
-    if: github.actor != 'dependabot[bot]'
+    if: >
+      github.event.workflow_run.event == 'pull_request' &&
+      github.actor != 'dependabot[bot]'
 
     steps:
-      - name: Inspect PR files, labels & post verification summary
+      - name: Inspect PR files, CI status, labels & post verification summary
         uses: actions/github-script@v7
         with:
           script: |
             const { owner, repo } = context.repo;
-            const pull_number = context.payload.pull_request.number;
-            const pr = context.payload.pull_request;
+            const run = context.payload.workflow_run;
+            const ciConclusion = run.conclusion;
+
+            // 1. Resolve PR cleanly (supports fork PRs where run.pull_requests may be empty)
+            let pr = null;
+            if (run.pull_requests && run.pull_requests.length > 0) {
+              const { data } = await github.rest.pulls.get({
+                owner,
+                repo,
+                pull_number: run.pull_requests[0].number,
+              });
+              pr = data;
+            } else {
+              const openPrs = await github.paginate(github.rest.pulls.list, {
+                owner,
+                repo,
+                state: 'open',
+                per_page: 100,
+              });
+              pr = openPrs.find((p) => p.head.sha === run.head_sha) || null;
+            }
+
+            if (!pr) {
+              core.info(`No matching open PR found for head SHA ${run.head_sha}. Skipping.`);
+              return;
+            }
+
+            const pull_number = pr.number;
             const author = pr.user.login;
             const body = (pr.body || '').trim();
 
-            // 1. Fetch changed files (read-only API, never checks out fork code)
+            // 2. Fetch changed files (read-only API, never checks out fork code)
             const files = await github.paginate(github.rest.pulls.listFiles, {
               owner,
               repo,
@@ -35,13 +65,22 @@ jobs:
 
             const filenames = files.map((f) => f.filename);
 
-            // 2. Determine category labels based on changed paths
+            // 3. Determine category labels based on changed paths
             const desiredLabels = new Set();
             for (const file of filenames) {
-              if (file.startsWith('src/components/') || file.startsWith('src/app/') && !file.startsWith('src/app/api/') || file.endsWith('.css')) {
+              if (
+                file.startsWith('src/components/') ||
+                (file.startsWith('src/app/') && !file.startsWith('src/app/api/')) ||
+                file.endsWith('.css')
+              ) {
                 desiredLabels.add('frontend');
               }
-              if (file.startsWith('src/actions/') || file.startsWith('src/app/api/') || file.startsWith('src/lib/') || file.startsWith('supabase/')) {
+              if (
+                file.startsWith('src/actions/') ||
+                file.startsWith('src/app/api/') ||
+                file.startsWith('src/lib/') ||
+                file.startsWith('supabase/')
+              ) {
                 desiredLabels.add('backend');
               }
               if (file.endsWith('.md') || file.startsWith('docs/')) {
@@ -70,12 +109,17 @@ jobs:
               });
             }
 
-            // 3. Check PR hygiene rules
+            // 4. Check PR hygiene & CI results
             const hasDescription = body.length >= 25;
             const hasIssueRef = /#\d+/.test(body);
             const touchesEnv = filenames.some((f) => /^\.env(\.local|\..+)?$/.test(f) && f !== '.env.example');
+            const ciBadge =
+              ciConclusion === 'success'
+                ? '✅ Passed (`lint`, `typecheck`, `build` & security guards)'
+                : `❌ ${ciConclusion || 'failed'} ([view CI logs](${run.html_url}))`;
 
             const statusRows = [
+              `| CI (Lint, Typecheck & Build) | ${ciBadge} |`,
               `| PR Description (${body.length} chars) | ${hasDescription ? '✅ Looks good' : '⚠️ Please describe your changes clearly'} |`,
               `| Linked Issue (\`#issue\`) | ${hasIssueRef ? '✅ Issue referenced' : '⚠️ Link the issue you are solving (e.g. `Closes #12`)'} |`,
               `| Secret Files Check | ${!touchesEnv ? '✅ No `.env` files modified' : '❌ Remove `.env` secret file from PR!'} |`,
@@ -87,16 +131,15 @@ jobs:
             const commentBody = [
               marker,
               `### 🤖 StudyRoom PR Verification Bot`,
-              ``,
-              `Hey @${author}, thanks for opening this Pull Request! Here is your automated PR check summary:`,
-              ``,
+              '',
+              `Hey @${author}, thanks for opening this Pull Request! Here is your automated verification summary:`,
+              '',
               `| Check | Status |`,
               `| :--- | :--- |`,
               ...statusRows,
-              ``,
-              `> **Automated Code Checks:** Watch the **CI / Lint, Typecheck & Build** check below to confirm \`npm run lint\`, \`npm run typecheck\`, \`npm run build\`, and Supabase \`PGRST200\` safety pass cleanly.`,
+              '',
               `> Maintainer (@VIDYANKSHINI) will review once all checks are green ✅.`,
-              ``,
+              '',
               `⭐ *Enjoying contributing to **StudyRoom**? Don't forget to star the [repository](https://github.com/VIDYANKSHINI/StudyRoom)!*`,
             ].join('\n');
 
