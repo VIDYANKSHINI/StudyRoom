@@ -9,7 +9,7 @@ Thank you for your interest in contributing to **StudyRoom**! This guide outline
 - **Bug Fixes:** Pick up open bug reports or report reproducible issues using our Bug Report template.
 - **Features & UI Enhancements:** Propose or claim feature requests while matching our **Neo-Brutalist Paperfolio** design language (`2px solid #18181B` borders + offset shadows).
 - **Documentation & Tests:** Improve [`README.md`](./README.md), [`guide.md`](./guide.md), [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md), or add automated test coverage.
-- **First-Time Contributors:** Look for issues labeled **`good first issue`** or **`help wanted`**. Comment on an issue and wait to be assigned before starting work so two contributors don't duplicate effort.
+- **First-Time Contributors (SWoC 2027):** Look for issues labeled **`SWoC27`**, **`easy`**, **`medium`**, **`hard`**, or **`good first issue`**. Comment your implementation plan on an issue and wait for `@VIDYANKSHINI` to assign it to you before opening a PR so two contributors don't duplicate effort.
 
 ---
 

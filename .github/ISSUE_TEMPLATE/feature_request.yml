@@ -1,7 +1,7 @@
 name: Feature Request
 description: Propose a new feature or enhancement for StudyRoom
 title: "[Feature]: "
-labels: ["enhancement"]
+labels: ["enhancement", "SWoC27"]
 body:
   - type: markdown
     attributes:
